@@ -1,0 +1,18 @@
+<%- include('partials/head') %>
+<section class="login-layout" aria-labelledby="login-title">
+  <div class="login-intro">
+    <p class="eyebrow">Care, clearly recorded</p>
+    <h1 id="login-title">Welcome to PawLog</h1>
+    <p>Keep daily care, medication, and veterinary records together for your household.</p>
+  </div>
+  <form class="panel login-form" method="post" action="/login">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <% if (error) { %><p class="alert" role="alert"><%= error %></p><% } %>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button class="primary-button" type="submit">Sign in</button>
+  </form>
+</section>
+<%- include('partials/foot') %>

@@ -1,0 +1,37 @@
+<%- include('partials/head') %>
+<header class="page-heading">
+  <div><p class="eyebrow">Stock room</p><h1>Inventory</h1><p><%= total %> active <%= total === 1 ? 'batch' : 'batches' %></p></div>
+  <div class="actions"><button class="button secondary" type="button" data-dialog-open="new-product">New product</button><button class="button primary" type="button" data-dialog-open="restock">Restock</button></div>
+</header>
+<form class="filter-bar" method="get" action="/inventory">
+  <label><span>Search</span><input type="search" name="q" value="<%= filters.q %>" placeholder="Name or category"></label>
+  <label><span>Status</span><select name="status"><option value="">All dates</option><option value="soon" <%= filters.status === 'soon' ? 'selected' : '' %>>Expiring soon</option><option value="expired" <%= filters.status === 'expired' ? 'selected' : '' %>>Expired</option></select></label>
+  <label><span>Location</span><select name="location"><option value="">All locations</option><% locations.forEach((location) => { %><option value="<%= location.id %>" <%= filters.locationId === location.id ? 'selected' : '' %>><%= location.name %></option><% }) %></select></label>
+  <button class="button secondary" type="submit">Apply</button>
+</form>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Product</th><th>Location</th><th>Quantity</th><th>Purchase</th><th>Expiry</th><th>Value</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+    <% rows.forEach((row) => { const expired = row.expiry_date && row.expiry_date < new Date().toISOString().slice(0,10); %>
+      <tr>
+        <td data-label="Product"><strong><%= row.name %></strong><span class="subtext"><%= row.category %></span></td>
+        <td data-label="Location"><%= row.location_name %></td>
+        <td data-label="Quantity"><%= formatQuantity(row.quantity_milli) %> <%= row.unit %></td>
+        <td data-label="Purchase"><%= row.purchase_date || '—' %></td>
+        <td data-label="Expiry"><% if (row.expiry_date) { %><span class="status <%= expired ? 'expired' : '' %>"><%= row.expiry_date %></span><% } else { %>—<% } %></td>
+        <td data-label="Value"><%= formatMoney(row.price_cents) %></td>
+        <td class="row-action"><button class="icon-button" type="button" aria-label="Update <%= row.name %>" data-action-product="<%= row.product_id %>" data-action-batch="<%= row.id %>" data-action-name="<%= row.name %>" data-action-unit="<%= row.unit %>">Update</button></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% if (!rows.length) { %><p class="empty">No inventory matches these filters.</p><% } %>
+</div>
+<nav class="pagination" aria-label="Inventory pages"><% for (let number = 1; number <= pages; number += 1) { %><a class="<%= number === page ? 'active' : '' %>" href="?q=<%= encodeURIComponent(filters.q) %>&status=<%= filters.status %>&location=<%= filters.locationId || '' %>&page=<%= number %>" <%= number === page ? 'aria-current="page"' : '' %>><%= number %></a><% } %></nav>
+<div class="utility-links"><a href="/import">Import CSV</a><a href="/export/inventory.csv">Export CSV</a><a href="/export/inventory.json">Export JSON</a></div>
+
+<dialog id="new-product"><form method="post" action="/products" class="stack dialog-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="dialog-heading"><h2>New product</h2><button type="button" class="icon-button" data-dialog-close aria-label="Close">×</button></div><label>Name<input name="name" maxlength="120" required></label><label>Category<input name="category" maxlength="80" value="Other"></label><label>Unit<select name="unit" required><% units.forEach((unit) => { %><option><%= unit %></option><% }) %></select></label><label>Low-stock threshold<input name="lowStock" type="number" min="0" step="0.001" value="0"></label><button class="primary" type="submit">Add product</button></form></dialog>
+<dialog id="restock"><form method="post" action="/restock" class="stack dialog-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="idempotencyKey" value="<%= newKey() %>"><div class="dialog-heading"><h2>Restock</h2><button type="button" class="icon-button" data-dialog-close aria-label="Close">×</button></div><label>Product<select name="productId" required><% products.forEach((product) => { %><option value="<%= product.id %>"><%= product.name %> (<%= product.unit %>)</option><% }) %></select></label><label>Location<select name="locationId" required><% locations.forEach((location) => { %><option value="<%= location.id %>"><%= location.name %></option><% }) %></select></label><div class="field-pair"><label>Quantity<input name="quantity" type="number" min="0.001" step="0.001" required></label><label>Price<input name="price" type="number" min="0" step="0.01" value="0" required></label></div><label>Purchase date<input name="purchaseDate" type="date"></label><div class="field-pair"><label>Best before<input name="bestBeforeDate" type="date"></label><label>Use by<input name="useByDate" type="date"></label></div><label>Note<input name="note" maxlength="500"></label><button class="primary" type="submit">Add stock</button></form></dialog>
+<dialog id="batch-action"><form method="post" class="stack dialog-form" data-action-form><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="idempotencyKey" value="<%= newKey() %>"><input type="hidden" name="batchId" data-batch-id><div class="dialog-heading"><div><h2>Update stock</h2><p data-action-title></p></div><button type="button" class="icon-button" data-dialog-close aria-label="Close">×</button></div><fieldset class="segmented"><legend>Action</legend><label><input type="radio" name="type" value="consume" checked><span>Consume</span></label><label><input type="radio" name="type" value="discard"><span>Discard</span></label><label><input type="radio" name="type" value="adjust"><span>Adjust</span></label></fieldset><label>Quantity (<span data-action-unit></span>)<input name="quantity" type="number" min="0.001" step="0.001" required></label><label data-adjustment hidden>Adjustment direction<select name="adjustmentDirection"><option value="decrease">Decrease</option><option value="increase">Increase</option></select></label><label>Note<input name="note" maxlength="500"></label><button class="primary" type="submit">Record update</button></form></dialog>
+<%- include('partials/foot') %>

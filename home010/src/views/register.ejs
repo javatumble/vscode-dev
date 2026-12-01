@@ -1,0 +1,16 @@
+<%- include('partials/header') %>
+<section class="auth-panel" aria-labelledby="page-title">
+  <p class="eyebrow">Start privately</p>
+  <h1 id="page-title">Create a household</h1>
+  <% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
+  <form method="post" action="/register" class="stacked-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Household name <input name="household" maxlength="120" required></label>
+    <label>Your name <input name="name" autocomplete="name" maxlength="120" required></label>
+    <label>Email <input name="email" type="email" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="200" required><small>Use at least 12 characters.</small></label>
+    <button class="button primary" type="submit">Create plan</button>
+  </form>
+  <p>Already registered? <a href="/login">Sign in</a></p>
+</section>
+<%- include('partials/footer') %>

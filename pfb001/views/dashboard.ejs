@@ -1,0 +1,14 @@
+<%- include('partials/head') %>
+<header class="page-header"><div><p class="eyebrow">Your money at a glance</p><h1>Overview</h1><p class="muted">A clear view of <%= month %>, without another bank login.</p></div><a class="primary-button" href="/expenses">Record expense</a></header>
+<section class="metric-grid">
+	<article class="metric"><span>Account balances</span><strong><%= formatMoney(accountSummary.total) %></strong><small><%= accountSummary.count %> saved accounts</small></article>
+	<article class="metric accent"><span>Spent this month</span><strong><%= formatMoney(expenseSummary.total) %></strong><small><%= expenseSummary.count %> transactions</small></article>
+	<article class="metric warm"><span>Bills remaining</span><strong><%= formatMoney(billSummary.total) %></strong><small><%= billSummary.count %> unpaid bills</small></article>
+</section>
+<section class="insight-strip"><div><p class="eyebrow">Current insight</p><strong><%= topCategory ? `${topCategory.category} is your largest category at ${formatMoney(topCategory.total)}.` : 'Record expenses to reveal your strongest spending pattern.' %></strong></div><a href="/reports">Explore reports →</a></section>
+<div class="dashboard-grid">
+	<section><div class="section-title"><h2>Upcoming bills</h2><a href="/bills">View all</a></div><div class="list-panel compact-list"><% upcomingBills.forEach((bill) => { %><div class="compact-row"><span class="due-date"><small>DAY</small><%= bill.due_day %></span><div><strong><%= bill.name %></strong><small><%= bill.payment_id ? 'Paid' : bill.category %></small></div><strong><%= formatMoney(bill.amount_cents) %></strong></div><% }) %><% if (!upcomingBills.length) { %><p class="panel-empty">No bills saved yet.</p><% } %></div></section>
+	<section><div class="section-title"><h2>Recent spending</h2><a href="/expenses">View all</a></div><div class="list-panel compact-list"><% recentExpenses.forEach((expense) => { %><div class="compact-row"><span class="merchant-mark"><%= expense.merchant.charAt(0).toUpperCase() %></span><div><strong><%= expense.merchant %></strong><small><%= expense.category %> · <%= expense.spent_on %></small></div><strong><%= formatMoney(expense.amount_cents) %></strong></div><% }) %><% if (!recentExpenses.length) { %><p class="panel-empty">No expenses recorded yet.</p><% } %></div></section>
+</div>
+<%- include('partials/foot') %>
+

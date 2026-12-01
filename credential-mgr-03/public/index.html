@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A local-first dashboard for managing account credentials."
+    />
+    <title>Vaultline Credential Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Vaultline home">
+          <span class="brand-mark" aria-hidden="true">V</span>
+          <span>Vaultline</span>
+        </a>
+
+        <div class="account-summary">
+          <span class="summary-label">Saved accounts</span>
+          <strong id="credential-count">0</strong>
+          <span class="summary-status"><i></i> Stored on this device</span>
+        </div>
+
+        <nav aria-label="Primary navigation">
+          <a class="nav-link active" href="#credentials-list">
+            <span aria-hidden="true">&#9638;</span> Credentials
+          </a>
+        </nav>
+
+        <p class="privacy-note">
+          Your vault stays in this browser. Nothing is sent to the server.
+        </p>
+      </aside>
+
+      <main>
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Personal vault</p>
+            <h1>Your credentials</h1>
+          </div>
+          <button class="button button-primary" id="open-modal" type="button">
+            <span aria-hidden="true">+</span> Add New Credential
+          </button>
+        </header>
+
+        <section class="controls" aria-label="Credential filters">
+          <label class="search-field" for="search-input">
+            <span aria-hidden="true">&#9906;</span>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Search websites or usernames..."
+              autocomplete="off"
+            />
+          </label>
+          <label class="select-field" for="category-filter">
+            <span class="sr-only">Filter by category</span>
+            <select id="category-filter">
+              <option>All</option>
+              <option>Emails</option>
+              <option>Banking</option>
+              <option>Utilities</option>
+              <option>Airlines</option>
+              <option>IT Services</option>
+              <option>Other</option>
+            </select>
+          </label>
+        </section>
+
+        <section aria-labelledby="vault-heading">
+          <div class="section-heading">
+            <h2 id="vault-heading">Vault</h2>
+            <span id="result-summary">0 entries</span>
+          </div>
+          <div
+            id="credentials-list"
+            class="credentials-grid"
+            aria-live="polite"
+          ></div>
+        </section>
+      </main>
+    </div>
+
+    <div
+      class="modal"
+      id="credential-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      hidden
+    >
+      <div class="modal-backdrop" data-close-modal></div>
+      <div class="modal-panel">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">New vault entry</p>
+            <h2 id="modal-title">Add credential</h2>
+          </div>
+          <button
+            class="icon-button"
+            type="button"
+            data-close-modal
+            aria-label="Close modal"
+          >
+            &times;
+          </button>
+        </div>
+
+        <form id="credential-form">
+          <div class="form-grid">
+            <label>
+              Website Name
+              <input
+                name="website"
+                type="text"
+                placeholder="Acme Cloud"
+                required
+              />
+            </label>
+            <label>
+              URL
+              <input
+                name="url"
+                type="url"
+                placeholder="https://example.com"
+                required
+              />
+            </label>
+            <label>
+              Username
+              <input
+                name="username"
+                type="text"
+                autocomplete="username"
+                required
+              />
+            </label>
+            <label for="credential-category">
+              Category
+              <select
+                id="credential-category"
+                name="category"
+                aria-label="Credential category"
+                required
+              >
+                <option value="">Choose a category</option>
+                <option>Emails</option>
+                <option>Banking</option>
+                <option>Utilities</option>
+                <option>Airlines</option>
+                <option>IT Services</option>
+                <option>Other</option>
+              </select>
+            </label>
+            <label class="full-width">
+              Password
+              <span class="password-field">
+                <input
+                  id="password-input"
+                  name="password"
+                  type="text"
+                  autocomplete="new-password"
+                  required
+                />
+                <button
+                  class="button button-secondary"
+                  id="generate-password"
+                  type="button"
+                >
+                  Generate
+                </button>
+              </span>
+            </label>
+            <label class="full-width">
+              Notes
+              <textarea
+                name="notes"
+                rows="3"
+                placeholder="Optional account details"
+              ></textarea>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="button button-ghost" type="button" data-close-modal>
+              Cancel
+            </button>
+            <button class="button button-primary" type="submit">
+              Save Credential
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>

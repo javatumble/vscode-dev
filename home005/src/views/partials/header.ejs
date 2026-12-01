@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title><%= title %> | Hearth Vault</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/">Hearth Vault</a>
+    <% if (user) { %>
+      <nav aria-label="Primary navigation">
+        <a href="/items">Items</a>
+        <a href="/warranties">Warranties</a>
+        <a href="/reports">Reports</a>
+        <% if (user.role === 'owner') { %><a href="/settings">Settings</a><% } %>
+      </nav>
+      <div class="account">
+        <span><strong><%= user.householdName %></strong> · <%= user.role %></span>
+        <form method="post" action="/logout">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="button quiet" type="submit">Sign out</button>
+        </form>
+      </div>
+    <% } %>
+  </header>
+  <main id="main" class="page-shell">

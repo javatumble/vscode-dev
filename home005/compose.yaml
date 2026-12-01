@@ -1,0 +1,18 @@
+services:
+  vault:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATA_DIR: /data
+      DATABASE_PATH: /data/vault.sqlite
+      SESSION_TTL_HOURS: 24
+      TRUST_PROXY: 0
+    volumes:
+      - vault-data:/data
+
+volumes:
+  vault-data:

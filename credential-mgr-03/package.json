@@ -1,0 +1,22 @@
+{
+  "name": "credential-manager-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local-first credential manager dashboard with an Express API scaffold.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "jest"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "jest": "29.7.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "clearMocks": true
+  }
+}

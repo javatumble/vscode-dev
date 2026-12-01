@@ -1,0 +1,36 @@
+<%- include('partials/head') %>
+<section class="page-heading">
+  <div><p class="eyebrow"><%= household.timezone %></p><h1><%= household.name %></h1><p>All meters at a glance. Latest readings are cumulative.</p></div>
+  <button class="button primary" type="button" data-dialog-open="new-meter">Add meter</button>
+</section>
+
+<section aria-labelledby="meters-title">
+  <h2 id="meters-title" class="section-title">Meters</h2>
+  <% if (meters.length) { %>
+    <div class="meter-grid">
+      <% meters.forEach((meter) => { %>
+        <a class="meter-card <%= meter.utility %>" href="/meters/<%= meter.id %>">
+          <span class="utility-label"><%= meter.utility %></span>
+          <h3><%= meter.name %></h3>
+          <strong><%= meter.latest_value == null ? 'No reading' : `${meter.latest_value.toLocaleString()} ${meter.unit}` %></strong>
+          <span><%= meter.latest_at ? new Date(meter.latest_at).toLocaleDateString() : 'Ready for its first entry' %></span>
+        </a>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="empty-state"><h3>No meters yet</h3><p>Add your electricity, gas, or water meter to begin a household usage history.</p></div>
+  <% } %>
+</section>
+
+<dialog id="new-meter">
+  <form class="stack" action="/meters" method="post">
+    <div class="dialog-heading"><h2>Add meter</h2><button class="icon-button" type="button" data-dialog-close aria-label="Close">×</button></div>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Name<input name="name" required placeholder="Main electricity"></label>
+    <label>Utility<select name="utility" required><option value="electricity">Electricity</option><option value="gas">Gas</option><option value="water">Water</option></select></label>
+    <label>Unit<input name="unit" required placeholder="kWh, therm, gal"></label>
+    <label>Rollover value <span class="optional">optional</span><input type="number" name="rolloverValue" min="0" step="any"><small>The value immediately after the meter's highest display.</small></label>
+    <button class="button primary" type="submit">Add meter</button>
+  </form>
+</dialog>
+<%- include('partials/foot') %>

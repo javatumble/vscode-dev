@@ -1,0 +1,13 @@
+<%- include('partials/head') %>
+<main class="auth-card">
+  <a class="brand auth-brand" href="/"><span class="brand-mark">L</span><span>Ledgerly</span></a>
+  <p class="eyebrow">Personal finance, privately held</p>
+  <h1>Welcome back</h1>
+  <% if (setup) { %><p class="success">Vault created. Sign in to continue.</p><% } %>
+  <% if (error) { %><p class="alert"><%= error %></p><% } %>
+  <form method="post" action="/login" class="stack-form">
+    <label>Master password<input type="password" name="password" autocomplete="current-password" required autofocus></label>
+    <button class="primary-button" type="submit">Unlock dashboard</button>
+  </form>
+</main>
+<%- include('partials/foot') %>

@@ -1,0 +1,17 @@
+<%- include('partials/head') %>
+<main id="main" class="login-shell">
+  <section class="login-panel" aria-labelledby="login-title">
+    <p class="eyebrow">Shared home, shared rhythm</p>
+    <h1 id="login-title">Welcome home.</h1>
+    <p class="muted">Sign in to see this week’s rotation.</p>
+    <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+    <form class="stack" action="/login" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="button button-primary" type="submit">Sign in</button>
+    </form>
+    <p class="demo-note"><strong>Demo:</strong> alex@example.com / demo-password</p>
+  </section>
+</main>
+<%- include('partials/foot') %>

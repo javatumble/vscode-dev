@@ -1,0 +1,32 @@
+<%- include('partials/head') %>
+<header class="page-heading">
+  <div><p class="eyebrow"><%= currentUser.name %> · <%= currentUser.role %></p><h1>Today’s care</h1></div>
+  <div class="heading-actions"><a class="quiet-button" href="/export.csv">Export CSV</a><a class="quiet-button" href="/vet-summary">Print vet summary</a></div>
+</header>
+<section aria-labelledby="checklist-title">
+  <div class="section-heading"><h2 id="checklist-title">Medication checklist</h2><span><%= doses.length %> scheduled</span></div>
+  <% if (!doses.length) { %>
+    <div class="empty-state"><h3>Nothing scheduled</h3><p>Scheduled doses will appear here.</p></div>
+  <% } else { %>
+    <ol class="care-list">
+      <% doses.forEach((dose) => { const missed = !dose.event_type && new Date(dose.scheduled_for) < new Date(); %>
+        <li class="care-item <%= missed ? 'is-missed' : '' %>">
+          <time datetime="<%= dose.scheduled_for %>"><%= new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' }).format(new Date(dose.scheduled_for)) %></time>
+          <div class="care-detail"><strong><%= dose.medication_name %></strong><span><%= dose.pet_name %></span></div>
+          <% if (dose.event_type) { %>
+            <span class="status status-done"><%= dose.event_type %></span>
+          <% } else if (currentUser.role !== 'viewer') { %>
+            <% if (missed) { %><span class="status status-missed">Missed</span><% } %>
+            <form class="dose-form" method="post" action="/households/<%= householdId %>/doses/<%= dose.id %>/events">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="eventType" value="completed">
+              <input type="hidden" name="requestId" value="dose-<%= dose.id %>-<%= Date.now() %>">
+              <button class="primary-button" type="submit">Mark given</button>
+            </form>
+          <% } else { %><span class="status">Pending</span><% } %>
+        </li>
+      <% }) %>
+    </ol>
+  <% } %>
+</section>
+<%- include('partials/foot') %>

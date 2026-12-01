@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A focused, responsive task manager for organizing work by status and priority."
+    />
+    <meta name="theme-color" content="#f4f1e8" />
+    <title>Daymark Task Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <script type="module" src="assets/js/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <main id="main-content">
+      <section class="auth-shell" id="auth-view" aria-labelledby="auth-heading">
+        <div class="brand-panel">
+          <a class="brand" href="#" aria-label="Daymark home">
+            <span class="brand-mark" aria-hidden="true">D</span>
+            <span>Daymark</span>
+          </a>
+          <div class="brand-copy">
+            <p class="eyebrow">Make the day legible</p>
+            <h1 id="auth-heading">Clear work.<br />Calmer days.</h1>
+            <p>
+              Collect the loose ends, set a pace, and move every task toward
+              done.
+            </p>
+          </div>
+          <p class="brand-footnote">
+            Private to this browser. No account data leaves your device.
+          </p>
+        </div>
+
+        <div class="auth-panel">
+          <div class="auth-card">
+            <div class="auth-tabs" role="tablist" aria-label="Account access">
+              <button
+                class="auth-tab is-active"
+                id="login-tab"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="login-form"
+                data-auth-tab="login"
+              >
+                Log in
+              </button>
+              <button
+                class="auth-tab"
+                id="register-tab"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="register-form"
+                data-auth-tab="register"
+                tabindex="-1"
+              >
+                Register
+              </button>
+            </div>
+
+            <form
+              class="auth-form"
+              id="login-form"
+              role="tabpanel"
+              aria-labelledby="login-tab"
+            >
+              <header>
+                <p class="eyebrow">Welcome back</p>
+                <h2>Pick up where you left off.</h2>
+              </header>
+              <label for="login-email">Email address</label>
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                required
+              />
+              <label for="login-password">Password</label>
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                minlength="6"
+                placeholder="At least 6 characters"
+                required
+              />
+              <p class="form-message" id="login-message" aria-live="polite"></p>
+              <button class="button button-primary" type="submit">
+                Enter workspace
+              </button>
+            </form>
+
+            <form
+              class="auth-form"
+              id="register-form"
+              role="tabpanel"
+              aria-labelledby="register-tab"
+              hidden
+            >
+              <header>
+                <p class="eyebrow">Start fresh</p>
+                <h2>Create your workspace.</h2>
+              </header>
+              <label for="register-name">Your name</label>
+              <input
+                id="register-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                placeholder="Alex Morgan"
+                required
+              />
+              <label for="register-email">Email address</label>
+              <input
+                id="register-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                required
+              />
+              <label for="register-password">Password</label>
+              <input
+                id="register-password"
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                minlength="6"
+                placeholder="At least 6 characters"
+                required
+              />
+              <p
+                class="form-message"
+                id="register-message"
+                aria-live="polite"
+              ></p>
+              <button class="button button-primary" type="submit">
+                Create account
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="dashboard"
+        id="dashboard-view"
+        aria-labelledby="dashboard-heading"
+        hidden
+      >
+        <header class="topbar">
+          <a class="brand" href="#" aria-label="Daymark dashboard">
+            <span class="brand-mark" aria-hidden="true">D</span>
+            <span>Daymark</span>
+          </a>
+          <div class="user-menu">
+            <span class="user-avatar" id="user-avatar" aria-hidden="true"
+              >A</span
+            >
+            <span class="user-name" id="user-name">Alex</span>
+            <button
+              class="icon-button"
+              id="logout-button"
+              type="button"
+              aria-label="Log out"
+              title="Log out"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+              >
+                <path
+                  d="M10 17l5-5-5-5M15 12H3m12-9h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="dashboard-content">
+          <header class="dashboard-heading">
+            <div>
+              <p class="eyebrow" id="today-label">Today</p>
+              <h1 id="dashboard-heading">Keep things moving.</h1>
+            </div>
+            <button
+              class="button button-primary"
+              id="new-task-button"
+              type="button"
+              aria-expanded="false"
+              aria-controls="task-composer"
+            >
+              + New task
+            </button>
+          </header>
+
+          <section
+            class="task-composer"
+            id="task-composer"
+            aria-labelledby="composer-heading"
+            hidden
+          >
+            <div class="composer-header">
+              <div>
+                <p class="eyebrow">Add to the board</p>
+                <h2 id="composer-heading">Create a task</h2>
+              </div>
+              <button
+                class="icon-button"
+                id="close-composer-button"
+                type="button"
+                aria-label="Close task form"
+                title="Close"
+              >
+                &times;
+              </button>
+            </div>
+            <form id="task-form">
+              <div class="field field-wide">
+                <label for="task-title">Title</label>
+                <input
+                  id="task-title"
+                  name="title"
+                  type="text"
+                  maxlength="80"
+                  placeholder="What needs doing?"
+                  required
+                />
+              </div>
+              <div class="field field-wide">
+                <label for="task-description">Description</label>
+                <textarea
+                  id="task-description"
+                  name="description"
+                  rows="3"
+                  maxlength="300"
+                  placeholder="Add useful context"
+                ></textarea>
+              </div>
+              <div class="field">
+                <label for="task-due-date">Due date</label>
+                <input id="task-due-date" name="dueDate" type="date" required />
+              </div>
+              <div class="field">
+                <label for="task-priority">Priority</label>
+                <select id="task-priority" name="priority">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+              <div class="form-actions field-wide">
+                <button
+                  class="button button-quiet"
+                  id="cancel-task-button"
+                  type="button"
+                >
+                  Cancel
+                </button>
+                <button class="button button-primary" type="submit">
+                  Add task
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section class="board" aria-label="Task board">
+            <section
+              class="task-column"
+              aria-labelledby="todo-heading"
+              data-status="todo"
+            >
+              <header class="column-header">
+                <h2 id="todo-heading">
+                  <span class="status-dot status-todo" aria-hidden="true"></span
+                  >To Do
+                </h2>
+                <span class="task-count" data-count="todo">0</span>
+              </header>
+              <div class="task-list" id="todo-list" data-task-list="todo"></div>
+            </section>
+
+            <section
+              class="task-column"
+              aria-labelledby="progress-heading"
+              data-status="progress"
+            >
+              <header class="column-header">
+                <h2 id="progress-heading">
+                  <span
+                    class="status-dot status-progress"
+                    aria-hidden="true"
+                  ></span
+                  >In Progress
+                </h2>
+                <span class="task-count" data-count="progress">0</span>
+              </header>
+              <div
+                class="task-list"
+                id="progress-list"
+                data-task-list="progress"
+              ></div>
+            </section>
+
+            <section
+              class="task-column"
+              aria-labelledby="completed-heading"
+              data-status="completed"
+            >
+              <header class="column-header">
+                <h2 id="completed-heading">
+                  <span
+                    class="status-dot status-completed"
+                    aria-hidden="true"
+                  ></span
+                  >Completed
+                </h2>
+                <span class="task-count" data-count="completed">0</span>
+              </header>
+              <div
+                class="task-list"
+                id="completed-list"
+                data-task-list="completed"
+              ></div>
+            </section>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <template id="task-card-template">
+      <article class="task-card">
+        <div class="task-card-header">
+          <span class="priority-badge"></span>
+          <button
+            class="icon-button task-delete"
+            type="button"
+            aria-label="Delete task"
+            title="Delete task"
+          >
+            &times;
+          </button>
+        </div>
+        <h3 class="task-title"></h3>
+        <p class="task-description"></p>
+        <footer class="task-card-footer">
+          <time class="task-date"></time>
+          <label class="sr-only" for="">Task status</label>
+          <select class="status-select" aria-label="Change task status">
+            <option value="todo">To Do</option>
+            <option value="progress">In Progress</option>
+            <option value="completed">Completed</option>
+          </select>
+        </footer>
+      </article>
+    </template>
+  </body>
+</html>

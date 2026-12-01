@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Home renovation project tracker">
+  <title><%= title %> | Hearth</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Hearth projects">
+      <span class="brand-mark" aria-hidden="true">H</span>
+      <span>Hearth</span>
+    </a>
+    <% if (currentUser) { %>
+      <div class="account">
+        <span><%= currentUser.name %></span>
+        <form method="post" action="/logout">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="button button-quiet" type="submit">Sign out</button>
+        </form>
+      </div>
+    <% } %>
+  </header>
+  <main id="main" class="shell">

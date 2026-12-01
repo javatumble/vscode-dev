@@ -1,0 +1,4 @@
+<%- include('partials/head') %>
+<header class="page-heading"><div><p class="eyebrow">Batch entry</p><h1>Import CSV</h1></div><a class="button secondary" href="/inventory">Back to inventory</a></header>
+<section class="import-panel"><% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %><form method="post" action="/import" enctype="multipart/form-data" class="stack"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label class="file-drop">CSV file<input name="csv" type="file" accept=".csv,text/csv" required><span>Choose a file up to 1 MB</span></label><button class="primary" type="submit">Import inventory</button></form><div class="format"><h2>Columns</h2><code>name, category, unit, location, quantity, purchase_date, best_before_date, use_by_date, price</code><p>Dates use YYYY-MM-DD. Location names must already exist.</p></div></section>
+<%- include('partials/foot') %>

@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+<div class="page-heading">
+  <div><p class="eyebrow">Properties</p><h1>Your homes</h1></div>
+</div>
+<div class="split-layout">
+  <section aria-labelledby="homes-title">
+    <h2 id="homes-title" class="visually-hidden">Home list</h2>
+    <% if (!homes.length) { %>
+      <div class="empty-state"><h2>Add your first home</h2><p>Assets and maintenance schedules are organized by property.</p></div>
+    <% } else { %>
+      <div class="item-list">
+        <% homes.forEach((home) => { %>
+          <a class="item-row" href="/homes/<%= home.id %>">
+            <span><strong><%= home.name %></strong><small><%= home.address || 'No address added' %></small></span>
+            <span class="row-action" aria-hidden="true">View &rarr;</span>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+  <aside class="panel">
+    <form class="form-stack" method="post" action="/homes">
+      <h2>Add a home</h2>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Home name<input type="text" name="name" maxlength="120" placeholder="Maple Street" required></label>
+      <label>Address<textarea name="address" rows="3" maxlength="300"></textarea></label>
+      <button class="button primary" type="submit">Add home</button>
+    </form>
+  </aside>
+</div>
+<%- include('../partials/footer') %>

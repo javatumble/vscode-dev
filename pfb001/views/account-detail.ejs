@@ -1,0 +1,14 @@
+<%- include('partials/head') %>
+<header class="page-header"><div><a class="back-link" href="/accounts">← Accounts</a><h1><%= account.name %></h1><p class="muted"><%= account.institution %> · <%= account.type %></p></div><strong class="balance"><%= formatMoney(account.balance_cents) %></strong></header>
+<section class="detail-panel">
+  <div class="section-head"><div><p class="eyebrow">Encrypted vault</p><h2>Login details</h2></div><% if (account.website_url) { %><a class="secondary-button" href="<%= account.website_url %>" target="_blank" rel="noopener noreferrer">Open website ↗</a><% } %></div>
+  <div class="secret-list">
+    <label>Username<div class="secret-field"><input id="account-username" readonly value="<%= credentials.username %>"><button type="button" data-copy="account-username">Copy</button></div></label>
+    <label>Password<div class="secret-field"><input id="account-password" type="password" readonly value="<%= credentials.password %>"><button type="button" data-toggle-secret="account-password">Show</button><button type="button" data-copy="account-password">Copy</button></div></label>
+    <label>Notes<textarea readonly rows="4"><%= credentials.notes %></textarea></label>
+  </div>
+</section>
+<form method="post" action="/accounts/<%= account.id %>/delete" class="danger-zone" data-confirm="Delete this account and its saved login details?">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="danger-button" type="submit">Delete account</button>
+</form>
+<%- include('partials/foot') %>

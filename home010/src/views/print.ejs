@@ -1,0 +1,12 @@
+<%- include('partials/header') %>
+<div class="print-toolbar"><button class="button primary" type="button" data-print>Print plan</button><p>Sensitive entries are excluded. Export separately only when needed.</p></div>
+<article class="offline-plan">
+  <header><p class="eyebrow">Printed <%= data.generatedAt.slice(0, 10) %></p><h1>Household emergency plan</h1><p>Review date: ____________________ &nbsp; Plan owner: ____________________</p></header>
+  <% Object.entries(kinds).forEach(([kind, label]) => { const rows = data.entries.filter((entry) => entry.kind === kind); if (rows.length) { %>
+    <section><h2><%= label %></h2><% rows.forEach((entry) => { %><div class="print-entry"><h3><%= entry.title %></h3><p><strong><%= entry.scenario %></strong> &middot; <%= entry.details %></p><% if (kind === 'checklist') { %><p>[<%= entry.completed ? 'x' : ' ' %>] Action complete</p><% } %></div><% }) %></section>
+  <% } }) %>
+  <section><h2>Supply kits</h2><table><thead><tr><th>Kit / item</th><th>On hand / target</th><th>Expires</th><th>Scenario</th></tr></thead><tbody><% data.supplies.forEach((item) => { %><tr><td><%= item.kit_name %> / <%= item.name %></td><td><%= item.quantity %> / <%= item.target_quantity %> <%= item.unit %></td><td><%= item.expiration_date || 'Not set' %></td><td><%= item.scenario %></td></tr><% }) %></tbody></table></section>
+  <section><h2>Drill history</h2><% data.drills.forEach((drill) => { %><div class="print-entry"><h3><%= drill.occurred_on %> / <%= drill.scenario %></h3><p><%= drill.notes %></p></div><% }) %></section>
+  <section class="manual-notes"><h2>Updates and handwritten notes</h2><div></div><div></div><div></div></section>
+</article>
+<%- include('partials/footer') %>

@@ -1,0 +1,8 @@
+<%- include('partials/header') %>
+<section class="auth-panel" aria-labelledby="login-title">
+  <p class="eyebrow">Season by season</p><h1 id="login-title">Welcome back</h1><p>Sign in to see what needs sowing, tending, and picking.</p>
+  <% if (error) { %><p class="alert" role="alert"><%= error %></p><% } %>
+  <form method="post" action="/login" class="stack-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Email <input type="email" name="email" autocomplete="email" required></label><label>Password <input type="password" name="password" autocomplete="current-password" required></label><button class="button" type="submit">Sign in</button></form>
+  <p>New here? <a href="/register">Set up your garden</a>.</p>
+</section>
+<%- include('partials/footer') %>

@@ -1,0 +1,16 @@
+services:
+  hearth:
+    build: .
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_PATH: /app/data/renovation.db
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
+    ports:
+      - "3000:3000"
+    volumes:
+      - hearth-data:/app/data
+
+volumes:
+  hearth-data:

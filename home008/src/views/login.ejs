@@ -1,0 +1,17 @@
+<%- include('partials/header') %>
+<section class="login-shell">
+  <div>
+    <p class="eyebrow">Household care records</p>
+    <h1>Keep every handoff clear.</h1>
+    <p class="lead">One calm record for meals, medicine, symptoms, and vet visits.</p>
+  </div>
+  <form class="panel login-form" action="/login" method="post">
+    <h2>Sign in</h2>
+    <% if (error) { %><p class="form-error" role="alert"><%= error %></p><% } %>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Email<input type="email" name="email" autocomplete="username" required value="alex@example.com"></label>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required value="demo-password"></label>
+    <button class="button primary" type="submit">Sign in</button>
+  </form>
+</section>
+<%- include('partials/footer') %>

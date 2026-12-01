@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PawLog pet care records">
+  <title><%= title %> | PawLog</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="PawLog home"><span aria-hidden="true">P</span>PawLog</a>
+    <% if (currentUser) { %>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav id="primary-nav" aria-label="Primary">
+        <a href="/" <%= path === '/' ? 'aria-current="page"' : '' %>>Today</a>
+        <a href="/medications">Medication</a>
+        <a href="/pets">Pets</a>
+        <a href="/feeding">Feeding</a>
+        <a href="/symptoms">Symptoms</a>
+        <a href="/weight">Weight</a>
+        <a href="/vaccinations">Vaccines</a>
+        <a href="/appointments">Appointments</a>
+        <a href="/notes">Notes</a>
+      </nav>
+      <form class="logout-form" method="post" action="/logout">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="quiet-button" type="submit">Sign out</button>
+      </form>
+    <% } %>
+  </header>
+  <main id="main" class="page-shell">

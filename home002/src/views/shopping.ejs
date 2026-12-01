@@ -1,0 +1,4 @@
+<%- include('partials/head') %>
+<header class="page-heading"><div><p class="eyebrow">Low stock</p><h1>Shopping list</h1><p><%= rows.length %> <%= rows.length === 1 ? 'priority' : 'priorities' %></p></div><a class="button primary" href="/inventory">Restock items</a></header>
+<section class="section-block wide"><div class="priority-list shopping-list"><% rows.forEach((row) => { %><article><label class="check-row"><input type="checkbox"><span><strong><%= row.name %></strong><small><%= formatQuantity(row.quantity_milli) %> on hand · threshold <%= formatQuantity(row.low_stock_milli) %> <%= row.unit %></small></span></label><span class="status low">Buy <%= formatQuantity(Math.max(0, row.low_stock_milli - row.quantity_milli)) %>+</span></article><% }) %></div><% if (!rows.length) { %><p class="empty">Your shopping list is clear.</p><% } %></section>
+<%- include('partials/foot') %>

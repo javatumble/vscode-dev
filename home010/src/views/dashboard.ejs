@@ -1,0 +1,37 @@
+<%- include('partials/header') %>
+<div class="page-heading">
+  <div><p class="eyebrow">Current posture</p><h1>Readiness overview</h1></div>
+  <a class="button primary" href="/print">Print offline plan</a>
+</div>
+
+<section aria-labelledby="scenario-title">
+  <h2 id="scenario-title">By scenario</h2>
+  <% if (!scenarios.length) { %><p class="empty">Add checklist steps and supplies to calculate readiness.</p><% } %>
+  <div class="readiness-grid">
+    <% scenarios.forEach((item) => { %>
+      <article class="readiness-item">
+        <div><h3><%= item.scenario %></h3><strong><%= item.percent %>%</strong></div>
+        <progress max="100" value="<%= item.percent %>"><%= item.percent %>%</progress>
+        <p><%= item.checklist_done %>/<%= item.checklist_total %> actions &middot; <%= item.supply_ready %>/<%= item.supply_total %> supplies ready</p>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<div class="two-column">
+  <section aria-labelledby="expiry-title">
+    <div class="section-heading"><h2 id="expiry-title">Expiring supplies</h2><a href="/supplies">Manage</a></div>
+    <% if (!expiring.length) { %><p class="empty">Nothing expires in the next 60 days.</p><% } %>
+    <ul class="event-list">
+      <% expiring.forEach((item) => { %><li><span><strong><%= item.name %></strong><small><%= item.kit_name %></small></span><time datetime="<%= item.expiration_date %>"><%= item.expiration_date %></time></li><% }) %>
+    </ul>
+  </section>
+  <section aria-labelledby="history-title">
+    <div class="section-heading"><h2 id="history-title">Recent drills</h2><a href="/drills">History</a></div>
+    <% if (!drills.length) { %><p class="empty">No drills recorded yet.</p><% } %>
+    <ul class="event-list">
+      <% drills.forEach((drill) => { %><li><span><strong><%= drill.scenario %></strong><small><%= drill.participants %></small></span><time datetime="<%= drill.occurred_on %>"><%= drill.occurred_on %></time></li><% }) %>
+    </ul>
+  </section>
+</div>
+<%- include('partials/footer') %>

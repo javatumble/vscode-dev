@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183a32">
+  <title><%= title %> | Pantry Ledger</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<% if (user) { %>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Pantry Ledger home"><span class="brand-mark">PL</span><span>Pantry Ledger</span></a>
+    <button class="nav-toggle icon-button" type="button" aria-label="Toggle navigation" aria-expanded="false" data-nav-toggle>Menu</button>
+    <nav aria-label="Main navigation" data-nav>
+      <a class="<%= path === '/' ? 'active' : '' %>" href="/">Overview</a>
+      <a class="<%= path === '/inventory' ? 'active' : '' %>" href="/inventory">Inventory</a>
+      <a class="<%= path === '/shopping-list' ? 'active' : '' %>" href="/shopping-list">Shopping</a>
+      <a class="<%= path === '/waste' ? 'active' : '' %>" href="/waste">Waste</a>
+      <a class="<%= path === '/history' ? 'active' : '' %>" href="/history">History</a>
+      <form action="/logout" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="quiet" type="submit">Sign out</button></form>
+    </nav>
+  </header>
+<% } %>
+<main id="main" class="<%= user ? 'app-main' : 'auth-main' %>">
+  <% if (notice) { %><div class="notice" role="status"><%= notice %></div><% } %>

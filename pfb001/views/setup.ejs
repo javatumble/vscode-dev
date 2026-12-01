@@ -1,0 +1,15 @@
+<%- include('partials/head') %>
+<main class="auth-card">
+  <a class="brand auth-brand" href="/"><span class="brand-mark">L</span><span>Ledgerly</span></a>
+  <p class="eyebrow">Private by design</p>
+  <h1>Create your finance vault</h1>
+  <p class="muted">One local account protects your bill, expense, and encrypted login data.</p>
+  <% if (error) { %><p class="alert"><%= error %></p><% } %>
+  <form method="post" action="/setup" class="stack-form">
+    <label>Your name<input name="name" autocomplete="name" required autofocus></label>
+    <label>Master password<input type="password" name="password" minlength="12" autocomplete="new-password" required></label>
+    <label>Confirm password<input type="password" name="confirmPassword" minlength="12" autocomplete="new-password" required></label>
+    <button class="primary-button" type="submit">Create private vault</button>
+  </form>
+</main>
+<%- include('partials/foot') %>

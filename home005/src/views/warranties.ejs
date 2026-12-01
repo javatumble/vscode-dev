@@ -1,0 +1,5 @@
+<%- include('partials/header') %>
+<div class="title-row"><div><p class="eyebrow">Coverage calendar</p><h1>Warranty dates</h1></div></div>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Room</th><th>Expiration</th><th>Status</th></tr></thead><tbody><% items.forEach((item) => { const expired = item.warranty_expires_on < today; %><tr><td><a href="/items/<%= item.id %>"><strong><%= item.name %></strong></a></td><td><%= item.room_name || 'Unassigned' %></td><td><%= date(item.warranty_expires_on) %></td><td><span class="status <%= expired ? 'expired' : 'active' %>"><%= expired ? 'Expired' : 'Active' %></span></td></tr><% }) %></tbody></table></div>
+<% if (!items.length) { %><p class="empty">No warranty dates have been recorded.</p><% } %>
+<%- include('partials/footer') %>

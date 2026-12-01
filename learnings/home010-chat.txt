@@ -1,0 +1,425 @@
+User: ## 10. Emergency Readiness and Home Continuity Planner
+
+Maintains emergency supplies, household procedures, contacts, drills, and printable offline plans.
+
+**Copilot prompt:**
+
+```text
+Build a household emergency readiness and continuity planner using Node.js,
+Express, SQLite, EJS, vanilla CSS/JavaScript, Jest.
+
+Track household members, emergency contacts, meeting locations, evacuation
+checklists, utility shutoff instructions, supply kits, item quantities,
+expiration dates, document references, pet needs, accessibility needs, and
+practice drills. Provide readiness summaries by scenario, expiring-supply
+alerts, drill history, and clean printable offline plans.
+
+Sensitive fields must be explicitly marked and excluded from ordinary exports
+unless the user confirms inclusion. Do not store government identifiers,
+passwords, or full financial credentials. Add a threat-model section to the
+README. Use secure authentication, authorization, CSRF protection, Helmet,
+rate limiting, audit events, safe session cookies, and configurable data
+retention.
+
+Implement household isolation, validation, migrations, indexes, accessible
+responsive forms, search, CSV/JSON export, print styles, seed data using
+fictional information, Jest service tests, Dockerfile, health endpoint, graceful shutdown, backup/restore
+instructions, and deployment guidance for persistent SQLite. The system must
+remain useful without third-party APIs or internet connectivity after pages
+are printed.
+```
+
+GitHub Copilot: I’ll scaffold this as a complete Express application, first loading the project-setup guidance and checking the empty workspace before choosing the smallest coherent architecture.
+
+Read skill [project-setup-info-local]()
+
+The setup guide has no dedicated Express generator requirement, so I’m verifying the folder and runtime, then I’ll lay down a compact server-rendered architecture with one migration path and service layer that can be tested directly.
+
+Ran terminal command: node --version; npm --version
+
+Read []()
+
+Local hypothesis: a CommonJS Express app with `better-sqlite3` will fit Node 22 and keep migrations, household scoping, and offline exports simple; `npm install` is the cheap check that will immediately disconfirm any native-module incompatibility. I’m adding only the dependency and script contract first, then validating that assumption before building on it.
+
+Generating patch (38 lines) in []()
+
+
+```
+
+```
+
+
+Ran terminal command: npm install
+Completed with input: npm install
+
+The first check found a registry constraint, not a runtime issue: this environment’s internal npm mirror does not carry `bcryptjs`. I’ll use Node’s built-in `scrypt` for password hashing, which removes that supply-chain dependency while preserving secure salted hashes, then rerun the same install check.
+
+Generating patch (8 lines) in 
+
+
+```
+
+```
+
+
+Ran terminal command: npm install
+Completed with input: npm install
+
+Generating patch (7 lines) in []()
+
+
+```
+
+```
+
+
+Ran terminal command: npm install
+Completed with input: npm install
+
+The mirror also lacks the requested `csurf` release. I’m dropping that package and implementing the standard synchronizer-token pattern directly with session-bound random tokens and constant-time comparison; this avoids pinning the app to an abandoned middleware package.
+
+Generating patch (7 lines) in []()
+
+
+```
+
+```
+
+
+Ran terminal command: npm install
+Completed with input: npm install
+
+Rather than guessing at more versions, I’m querying the configured registry for its available releases, then I’ll pin a compatible set once and proceed with the application.
+
+Ran terminal command: npm view helmet version; npm view express version; npm view express-rate-limit version; npm view better-sqlite3 version; npm view zod version; npm view jest version
+
+Generating patch (9 lines) in []()
+
+
+```
+
+```
+
+
+Ran terminal command: npm install
+Completed with input: npm install
+
+Generating patch (8 lines) in []()
+
+
+```
+
+```
+
+
+Ran terminal command: npm install
+Completed with input: npm install
+
+Generating patch (11 lines) in []()
+
+
+```
+
+```
+
+
+Ran terminal command: npm install
+Completed with input: npm install
+
+The mirror advertises Jest 30 but is missing one of that release’s internal packages. I’m checking the established Jest 29 line and will pin it if complete, avoiding an inconsistent latest-version index.
+
+Ran terminal command: npm view jest@29.7.0 version; npm view @jest/expect@29.7.0 version
+
+Generating patch (10 lines) in []()
+
+
+```
+
+```
+
+
+Ran terminal command: npm install
+
+Dependencies now install cleanly. The app will use a normalized SQLite schema, one generic household-scoped planning service for the repeated plan sections, dedicated supply/drill summaries, and server-rendered EJS views; next I’m adding the database/security core and validating migrations before touching the UI.
+
+Created 5 todos
+
+I’m implementing the persistence boundary now: migrations and indexes, WAL/foreign-key settings, `scrypt` credentials, a SQLite-backed session store, CSRF middleware, retention cleanup, and audit logging. This makes household isolation enforceable in the query layer instead of relying on templates or route conventions.
+
+Generating patch (247 lines) in [](), [](), [](), [](), [](), [](), [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+
+Ran terminal command: npm run migrate
+
+The migration runs successfully, including all household-scoped indexes. I’m moving up one layer now: validation and CRUD services, authentication/role guards, search and export behavior, summaries, seed data, and the Express composition root.
+
+Generating patch (411 lines) in [](), [](), [](), [](), [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+
+Ran terminal command: npm run seed
+
+Core route validation passed through a full seed run. I’m adding the usable interface next: keyboard-friendly navigation, explicit sensitive-data controls, compact responsive tables/forms, search, readiness/expiry views, and a print layout designed to remain useful as a paper plan.
+
+Generating patch (347 lines) in [](), [](), [](), [](), [](), [](), [](), [](), [](), [](), [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+
+Ran terminal command: $env:PORT=3010; npm start
+
+Ran terminal command: $health = Invoke-RestMethod -Uri http://localhost:3010/health; $login = Invoke-WebRequest -Uri http://localhost:3010/login -UseBasicParsing; Write-Output "health=$($health.status) loginStatus=$($login.StatusCode) csrfPresent=$($login.Content.Contains('_csrf'))"
+
+The live smoke check returns `health=ok`, renders login with status 200, and includes a CSRF token. I’m finishing the operational layer now: focused Jest service tests for isolation/sensitive exports/readiness, Docker and environment templates, plus threat model, backup/restore, retention, and persistent-SQLite deployment guidance.
+
+Starting: *Add tests and operations docs* (4/5)
+
+The final artifact pass adds verification around the highest-risk boundaries and documents the operational assumptions explicitly, especially single-instance SQLite, volume persistence, HTTPS cookie settings, and what is or is not automatically retained.
+
+Generating patch (203 lines) in [](), [](), [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+
+Ran terminal command: npm test
+
+All three service tests pass. I’m doing the last browser-level check now at desktop and mobile widths, including sign-in and the printed-plan view, to catch rendering or responsive issues that route smoke tests cannot see.
+
+
+
+Opened [Browser]()
+
+Ran Playwright code
+Completed with input: const errors = []; page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); }); await page.getByLabel('Email').fill('alex.morgan@example.test'); await page.getByLabel('Password').fill('ReadyHome!2026'); await Promise.all([page.waitForURL('**/'), page.getByRole('button', { name: 'Sign in' }).click()]); const desktop = { title: await page.title(), h1: await page.locator('h1').innerText(), width: await page.locator('body').evaluate(el => el.scrollWidth), viewport: await page.evaluate(() => innerWidth) }; await page.setViewportSize({ width: 390, height: 844 }); await page.reload(); const mobile = { width: await page.locator('body').evaluate(el => el.scrollWidth), viewport: await page.evaluate(() => innerWidth), navVisible: await page.getByRole('navigation').isVisible() }; return { desktop, mobile, errors };
+
+The authenticated dashboard has no browser console errors and stays within the available mobile viewport with navigation visible. I’m checking the offline plan’s print rendering and then I’ll run one final static error scan before leaving the tested server running for you.
+
+Navigated to http://localhost:3010/print in [Browser]()
+
+Ran Playwright code
+Completed with input: await page.emulateMedia({ media: 'print' }); return { headerHidden: await page.locator('.site-header').evaluate(el => getComputedStyle(el).display === 'none'), toolbarHidden: await page.locator('.print-toolbar').evaluate(el => getComputedStyle(el).display === 'none'), sensitiveSeedTextPresent: (await page.locator('.offline-plan').innerText()).includes('Casey Lee') };
+
+Captured screenshot of print-ready offline emergency plan
+Completed with input: {
+  "pageId": "ea7f5fc3-833e-41bb-a3f6-711f5cfb102e",
+  "element": "print-ready offline emergency plan"
+}
+
+Print emulation correctly hides application chrome, excludes the seeded sensitive contact, and the screenshot remains legible at the narrowest available viewport. I’m running the final diagnostics and dependency audit now; any findings will be separated into app issues versus registry/dependency advisories.
+
+Ran terminal command: npm audit --omit=dev
+Completed with input: npm audit --omit=dev
+
+Checked , no problems found
+
+Static diagnostics are clean; the only audit failure is the organization’s Nexus server returning “audit endpoint not configured,” so no advisory result is available. One privacy gap surfaced in the final review: drill participants/notes can also be sensitive, so I’m extending the same explicit marking and export exclusion to drill records before closing.
+
+Generating patch (51 lines) in [](), [](), [](), [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+
+Ran terminal command: npm run migrate; npm test
+
+The privacy follow-up migration applies cleanly and all tests still pass, now including sensitive drill exclusion. I’m restarting the development server so the running instance uses the final code, then checking its health once more.
+
+Killed terminal
+
+Ran terminal command: $env:PORT=3010; npm start
+
+Ran terminal command: (Invoke-RestMethod -Uri http://localhost:3010/health).status
+
+Completed: *Add tests and operations docs* (4/5)
+
+Built and launched the complete planner at **http://localhost:3010**.
+
+Seed login:
+- `alex.morgan@example.test`
+- `ReadyHome!2026`
+
+Includes secure authentication, household isolation, CSRF, Helmet, rate limiting, audit events, sensitive exports, printable plans, migrations, seed data, Docker support, and deployment/backup guidance in `README.md`.
+
+Validation:
+- 3 Jest tests passed
+- Health endpoint reports `ok`
+- Desktop/mobile and print views verified
+- No workspace errors
+- `npm audit` unavailable because the configured Nexus registry lacks audit support
+
+Made changes.
+
+User: [Terminal 835aa1f0-856c-4fa5-bec5-e57ffa855666 notification: command completed with exit code 1. Use send_to_terminal to send another command or kill_terminal to stop it.]
+Terminal output:
+PS C:\softwaredistribution\vscode-dev\home010> $env:PORT=3010; npm start
+
+> home-continuity-planner@1.0.0 start
+> node src/server.js
+
+Home Continuity Planner listening on http://localhost:3010
+SIGINT received; closing cleanly.
+
+
+
+GitHub Copilot: The server received `SIGINT` and completed its graceful shutdown path; the exit code is from that interruption rather than an application failure. I’m starting it again on port 3010 and confirming health.
+
+Ran terminal command: $env:PORT=3010; npm start
+
+The server shut down cleanly after receiving `SIGINT`; no application error occurred. Restart was skipped, so it is currently not running. Use `npm start` to launch it again.

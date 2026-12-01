@@ -1,0 +1,4 @@
+<%- include('partials/header') %>
+<header class="page-heading"><div><p class="eyebrow">Household gardens</p><h1>Your growing spaces</h1></div></header>
+<div class="garden-list"><% gardens.forEach((garden) => { %><a class="garden-link" href="/gardens/<%= garden.id %>"><strong><%= garden.name %></strong><span>Zone <%= garden.growing_zone || 'not set' %> · <%= garden.hemisphere %></span></a><% }) %></div>
+<%- include('partials/footer') %>

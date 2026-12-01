@@ -1,0 +1,49 @@
+<%- include('partials/header') %>
+<section class="page-heading">
+  <div><p class="eyebrow">Portfolio</p><h1>Home projects</h1></div>
+  <button class="button button-primary" type="button" data-dialog-open="new-project">+ New project</button>
+</section>
+
+<form class="search-bar" method="get" action="/">
+  <label class="sr-only" for="project-search">Search projects</label>
+  <input id="project-search" type="search" name="q" value="<%= query %>" placeholder="Search projects">
+  <button class="button" type="submit">Search</button>
+</form>
+
+<% if (!projects.length) { %>
+  <div class="empty-state"><h2>No projects found</h2><p>Try another search or create a project.</p></div>
+<% } %>
+<div class="project-grid">
+  <% projects.forEach((project) => { const progress = project.task_count ? Math.round(project.done_count / project.task_count * 100) : 0; %>
+    <a class="project-card" href="/projects/<%= project.id %>">
+      <div class="project-card-top"><span class="status status-<%= project.status %>"><%= prettyStatus(project.status) %></span><span><%= project.role %></span></div>
+      <h2><%= project.name %></h2>
+      <p><%= project.description || 'No description' %></p>
+      <progress class="progress" value="<%= progress %>" max="100" aria-label="<%= progress %>% of tasks complete"><%= progress %>%</progress>
+      <div class="project-facts">
+        <span><strong><%= progress %>%</strong> complete</span>
+        <span><strong><%= formatMoney(project.totals.actual_minor) %></strong> spent</span>
+        <span class="<%= project.overdue_count ? 'danger-text' : '' %>"><strong><%= project.overdue_count %></strong> overdue</span>
+      </div>
+    </a>
+  <% }) %>
+</div>
+
+<nav class="pagination" aria-label="Project pages">
+  <% if (page > 1) { %><a class="button button-quiet" href="/?q=<%= encodeURIComponent(query) %>&page=<%= page - 1 %>">Previous</a><% } %>
+  <span>Page <%= page %> of <%= pages %></span>
+  <% if (page < pages) { %><a class="button button-quiet" href="/?q=<%= encodeURIComponent(query) %>&page=<%= page + 1 %>">Next</a><% } %>
+</nav>
+
+<dialog id="new-project">
+  <form method="post" action="/projects">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="householdId" value="<%= households[0]?.id || '' %>">
+    <div class="dialog-heading"><h2>New project</h2><button class="icon-button" type="button" data-dialog-close aria-label="Close">×</button></div>
+    <label>Name <input name="name" maxlength="120" required></label>
+    <label>Description <textarea name="description" maxlength="1000"></textarea></label>
+    <div class="form-row"><label>Base budget <input name="budget" inputmode="decimal" placeholder="0.00" required></label><label>Target date <input type="date" name="targetDate"></label></div>
+    <button class="button button-primary" type="submit">Create project</button>
+  </form>
+</dialog>
+<%- include('partials/footer') %>

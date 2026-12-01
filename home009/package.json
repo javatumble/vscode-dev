@@ -1,0 +1,30 @@
+{
+  "name": "hearth-renovation-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Home renovation and DIY project tracker",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "migrate": "node src/db/migrate.js",
+    "seed": "node src/db/seed.js",
+    "test": "jest --runInBand"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "better-sqlite3": "12.6.2",
+    "csv-stringify": "6.4.6",
+    "ejs": "6.0.1",
+    "express": "4.22.3",
+    "express-rate-limit": "8.7.0",
+    "express-session": "1.19.0",
+    "helmet": "6.2.0",
+    "zod": "4.3.6"
+  },
+  "devDependencies": {
+    "jest": "29.7.0"
+  }
+}

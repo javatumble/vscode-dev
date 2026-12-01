@@ -1,0 +1,11 @@
+<%- include('partials/head') %>
+<header class="page-heading"><div><p class="eyebrow">Prepared <%= new Date().toLocaleDateString('en-CA') %></p><h1>Veterinarian summary</h1></div><button class="primary-button print-button" type="button" data-print>Print</button></header>
+<section class="summary-section"><h2>Pets</h2>
+  <% pets.forEach((pet) => { %><article><h3><%= pet.name %></h3><p><%= pet.species %><%= pet.breed ? ` · ${pet.breed}` : '' %><%= pet.birth_date ? ` · Born ${pet.birth_date}` : '' %></p></article><% }) %>
+</section>
+<section class="summary-section"><h2>Current medication records</h2>
+  <% if (!prescriptions.length) { %><p>No current medication records.</p><% } %>
+  <% prescriptions.forEach((item) => { %><article><h3><%= item.pet_name %> · <%= item.medication_name %></h3><p><%= item.dosage %> · Started <%= item.start_date %><%= item.end_date ? ` · Ended ${item.end_date}` : '' %></p></article><% }) %>
+</section>
+<p class="summary-disclaimer"><strong><%= disclaimer %></strong></p>
+<%- include('partials/foot') %>

@@ -1,0 +1,237 @@
+Build PawLog, a production-quality pet care and medication record application.
+
+Stack:
+- Node.js 22+
+- CommonJS
+- Express 5
+- better-sqlite3
+- EJS
+- Vanilla CSS and JavaScript
+- Jest
+- Node’s built-in fetch for HTTP integration tests
+- No Supertest, because it is unavailable in the configured registry
+- No frontend framework, SMS, email, weather, or medical APIs
+
+Dependency policy:
+1. Inspect the workspace and Node/npm versions first.
+2. Create one package.json with a minimal dependency set.
+3. Run npm install once using the configured registry.
+4. If required packages are unavailable, use built-in Node features where practical:
+   - crypto.scrypt for passwords
+   - crypto.timingSafeEqual for token comparison
+   - native fetch for HTTP tests
+5. If a third-party package is still required, retry once with the public npm registry.
+6. Do not repeatedly query package versions or silently omit required functionality.
+7. Do not use deprecated csurf. Implement session-bound CSRF tokens with Node crypto.
+
+Build in validated phases.
+
+1. Foundation
+
+Create:
+- package.json
+- .gitignore
+- README.md
+- src/app.js
+- src/server.js
+- src/db/
+- src/services/
+- src/security/
+- src/middleware/
+- src/views/
+- src/public/
+- tests/
+
+Add scripts for:
+- start
+- dev
+- test
+- migrate
+- seed
+- backup
+
+The app factory must accept an injected database and session secret so tests can use isolated temporary databases.
+
+2. Database
+
+Create idempotent migrations for:
+
+- households
+- users
+- household memberships
+- pets
+- caregivers
+- medications
+- prescriptions
+- scheduled doses
+- dose administration events
+- feeding records
+- symptoms
+- weight records
+- vaccinations
+- veterinary appointments
+- notes
+- sessions
+- audit events
+
+Use foreign keys, prepared statements, transactions, and indexes.
+
+Enforce these invariants:
+- Scheduled doses and administration events are separate tables.
+- Administration events are append-only.
+- Dose recording is transactional and idempotent.
+- Duplicate request retries cannot create duplicate administration events.
+- Scheduled doses have a uniqueness constraint.
+- Prescription replacements preserve history.
+- Every household-owned read and write enforces household isolation.
+- Session records are stored in SQLite.
+- The database path is configurable.
+
+3. Domain services
+
+Implement pure, independently tested services for:
+
+- Schedule generation
+- Multiple daily doses
+- As-needed doses
+- Prescription start and end dates
+- Prescription replacement
+- Daylight-saving transitions
+- Explicit IANA time zones
+- Missed, late, completed, skipped, and duplicate dose states
+
+Use deterministic clocks and explicit time zones in tests. Do not depend on the machine’s local timezone.
+
+4. HTTP and security
+
+Implement:
+
+- Login and logout
+- Password hashing with crypto.scrypt
+- Persistent SQLite-backed sessions
+- Owner, caregiver, and viewer roles
+- Session-bound CSRF tokens
+- Constant-time CSRF comparison
+- Helmet
+- Rate limiting
+- Request validation
+- Household-scoped authorization
+- Health endpoint
+- Graceful shutdown
+- CSV export
+- SQLite online backup
+
+Return:
+- 401 for unauthenticated requests
+- 403 for authorization or CSRF failures
+- 404 for missing household-owned resources
+- 422 for validation failures
+
+Initialize shared template locals before CSRF or route error handling so rejected requests render a valid 403 response rather than a 500 error.
+
+5. Native HTTP integration tests
+
+Use Jest and Node’s built-in fetch. Do not install, reference, or claim Supertest.
+
+Start the Express app on port 0 in beforeAll and close the HTTP server and database in afterAll.
+
+Implement a small test client that supports:
+- GET and POST
+- JSON and URL-encoded bodies
+- Manual redirect handling
+- Response status and text assertions
+- CSRF token extraction from HTML
+- Cookie extraction from Set-Cookie
+- Cookie reuse on later requests
+- A separate cookie jar per test
+
+Test:
+- Login and logout
+- Session persistence
+- CSRF rejection
+- Household isolation
+- Owner, caregiver, and viewer permissions
+- Health endpoint
+- Dose recording
+- Duplicate dose retries
+- Authenticated dashboard rendering
+- 401, 403, 404, and 422 responses
+
+Exercise the real HTTP server. Do not replace these tests with mocked route handlers.
+
+6. UI
+
+Create accessible responsive EJS pages for:
+
+- Login
+- Today’s care checklist
+- Missed-dose indicators
+- Medication history
+- Pet and caregiver records
+- Feeding
+- Symptoms
+- Weight trends
+- Vaccinations
+- Veterinary appointments
+- Notes
+- CSV export
+- Printable veterinarian summary
+
+Display this exact disclaimer in the UI and README:
+
+“This application is a record-keeping tool and does not provide medical advice.”
+
+Ensure:
+- Keyboard accessibility
+- Visible focus states
+- Usable forms without JavaScript
+- Responsive layout at 390px width
+- No horizontal overflow
+- Records remain reachable on mobile
+- Print CSS for the veterinarian summary
+- Empty CSV exports still contain headers
+
+7. Seed and operations
+
+Add:
+- Safe demo seed data
+- Demo credentials documented only for development
+- Dockerfile
+- Non-root container user
+- Health check
+- Persistent-volume documentation
+- Backup command
+- Deployment and migration instructions
+- Security configuration notes
+
+Do not include real medical information or real documents in seed data.
+
+8. Validation order
+
+Run these checks in order:
+
+1. npm install
+2. Focused domain tests
+3. Migration on a temporary database
+4. Seed on a temporary database
+5. Native fetch HTTP tests
+6. Full npm test
+7. Backup command
+8. Production startup configuration check
+9. One browser smoke check for login, dashboard, and 390px layout if browser tooling is available
+
+Use temporary files for tests and remove them with explicit, platform-appropriate cleanup. Do not let optional cleanup commands obscure the actual test result.
+
+Do not start a long-running server as the final blocking command. Start it only for a smoke check, verify it, and shut it down cleanly.
+
+Final report must state:
+- Files created
+- Test count and result
+- Native fetch integration tests passed
+- Supertest was not used
+- Migration, seed, and backup results
+- Whether browser testing ran
+- Whether Docker was available
+- Any unresolved limitation
+
+Do not claim completion if a required feature or validation step was omitted.

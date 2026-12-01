@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+<div class="page-heading">
+  <div><p class="eyebrow">Home</p><h1><%= home.name %></h1><p><%= home.address || 'No address added' %></p></div>
+</div>
+<div class="split-layout wide-main">
+  <section aria-labelledby="assets-title">
+    <div class="section-heading"><h2 id="assets-title">Assets</h2></div>
+    <form class="search-bar" method="get">
+      <label class="visually-hidden" for="asset-search">Search assets</label>
+      <input id="asset-search" type="search" name="search" value="<%= search %>" placeholder="Search name or category">
+      <button class="button" type="submit">Search</button>
+    </form>
+    <% if (!assets.length) { %>
+      <div class="empty-state"><h3>No assets found</h3><p>Add equipment, fixtures, and appliances to this home.</p></div>
+    <% } else { %>
+      <div class="item-list">
+        <% assets.forEach((asset) => { %>
+          <a class="item-row" href="/assets/<%= asset.id %>"><span><strong><%= asset.name %></strong><small><%= asset.category %><%= asset.manufacturer ? ` · ${asset.manufacturer}` : '' %></small></span><span class="row-action" aria-hidden="true">Open &rarr;</span></a>
+        <% }) %>
+      </div>
+      <nav class="pagination" aria-label="Asset pages">
+        <% if (page > 1) { %><a class="button" href="?search=<%= encodeURIComponent(search) %>&page=<%= page - 1 %>">&larr; Previous</a><% } %>
+        <span>Page <%= page %> of <%= pages %></span>
+        <% if (page < pages) { %><a class="button" href="?search=<%= encodeURIComponent(search) %>&page=<%= page + 1 %>">Next &rarr;</a><% } %>
+      </nav>
+    <% } %>
+  </section>
+  <aside class="panel">
+    <form class="form-stack" method="post" action="/homes/<%= home.id %>/assets">
+      <h2>Add an asset</h2>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Name<input type="text" name="name" maxlength="120" required></label>
+      <label>Category<select name="category" required><option>HVAC</option><option>Roof</option><option>Filter</option><option>Appliance</option><option>Smoke detector</option><option>Plumbing</option><option>Electrical</option><option>Other</option></select></label>
+      <div class="form-grid"><label>Manufacturer<input type="text" name="manufacturer"></label><label>Model<input type="text" name="model"></label></div>
+      <label>Serial number<input type="text" name="serialNumber"></label>
+      <div class="form-grid"><label>Installed on<input type="date" name="installedOn"></label><label>Warranty ends<input type="date" name="warrantyExpiresOn"></label></div>
+      <label>Service provider<input type="text" name="serviceProvider"></label>
+      <label>Notes<textarea name="notes" rows="3" maxlength="2000"></textarea></label>
+      <button class="button primary" type="submit">Add asset</button>
+    </form>
+  </aside>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,17 @@
+<%- include('partials/head') %>
+<header class="page-header"><div><p class="eyebrow">Monthly obligations</p><h1>Bills</h1></div><button class="primary-button" data-dialog-open="bill-dialog">Add bill</button></header>
+<form class="filter-bar" method="get"><label>Month<input type="month" name="month" value="<%= month %>" onchange="this.form.submit()"></label><strong><%= bills.filter((bill) => bill.payment_id).length %> of <%= bills.length %> paid</strong></form>
+<section class="list-panel">
+  <% bills.forEach((bill) => { %>
+    <article class="bill-row <%= bill.payment_id ? 'is-paid' : '' %>">
+      <form method="post" action="/bills/<%= bill.id %>/toggle-paid"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="month" value="<%= month %>"><button class="check-button" aria-label="Toggle paid"><%= bill.payment_id ? '✓' : '' %></button></form>
+      <div><strong><%= bill.name %></strong><span><%= bill.category %> · due day <%= bill.due_day %><%= bill.autopay ? ' · autopay' : '' %></span></div>
+      <div class="row-amount"><strong><%= formatMoney(bill.amount_cents) %></strong><span><%= bill.account_name || 'Unassigned' %></span></div>
+      <% if (bill.website_url) { %><a class="icon-button" href="<%= bill.website_url %>" target="_blank" rel="noopener noreferrer" aria-label="Open bill website">↗</a><% } %>
+      <form method="post" action="/bills/<%= bill.id %>/delete" data-confirm="Delete this bill?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="icon-button danger-text" aria-label="Delete bill">×</button></form>
+    </article>
+  <% }) %>
+  <% if (!bills.length) { %><div class="empty-state"><h2>No recurring bills</h2><p>Add your mortgage, utilities, cards, and subscriptions.</p></div><% } %>
+</section>
+<dialog id="bill-dialog"><form method="post" action="/bills" class="dialog-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="dialog-head"><h2>Add recurring bill</h2><button type="button" class="icon-button" data-dialog-close>×</button></div><div class="form-grid"><label>Bill name<input name="name" required autofocus></label><label>Amount<input name="amount" type="number" step="0.01" min="0" required></label><label>Due day<input name="dueDay" type="number" min="1" max="31" required></label><label>Category<select name="category"><option>Housing</option><option>Utilities</option><option>Credit card</option><option>Insurance</option><option>Subscription</option><option>Other</option></select></label><label>Pay from<select name="accountId"><option value="">Unassigned</option><% accounts.forEach((account) => { %><option value="<%= account.id %>"><%= account.name %></option><% }) %></select></label><label>Website URL<input name="websiteUrl" type="url" placeholder="https://"></label><label class="checkbox-label"><input type="checkbox" name="autopay"> Autopay enabled</label></div><button class="primary-button">Save bill</button></form></dialog>
+<%- include('partials/foot') %>

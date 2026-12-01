@@ -1,0 +1,31 @@
+<%- include('partials/head') %>
+<header class="page-header"><div><p class="eyebrow">Secure access directory</p><h1>Accounts</h1></div><button class="primary-button" data-dialog-open="account-dialog">Add account</button></header>
+<section class="item-grid">
+  <% accounts.forEach((account) => { %>
+    <a class="item-card" href="/accounts/<%= account.id %>">
+      <span class="type-badge"><%= account.type %></span>
+      <h2><%= account.name %></h2>
+      <p><%= account.institution || 'No institution' %></p>
+      <strong><%= formatMoney(account.balance_cents) %></strong>
+    </a>
+  <% }) %>
+</section>
+<% if (!accounts.length) { %><section class="empty-state"><h2>No accounts yet</h2><p>Add banks, cards, utilities, and providers with encrypted login details.</p></section><% } %>
+<dialog id="account-dialog">
+  <form method="post" action="/accounts" class="dialog-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="dialog-head"><h2>Add account</h2><button type="button" class="icon-button" data-dialog-close aria-label="Close">×</button></div>
+    <div class="form-grid">
+      <label>Account name<input name="name" required autofocus></label>
+      <label>Type<select name="type" required><option>Bank</option><option>Credit card</option><option>Mortgage</option><option>Utility</option><option>Investment</option><option>Other</option></select></label>
+      <label>Institution<input name="institution"></label>
+      <label>Current balance<input name="balance" type="number" step="0.01" value="0"></label>
+      <label class="span-2">Website URL<input name="websiteUrl" type="url" placeholder="https://"></label>
+      <label>Username<input name="username" autocomplete="off"></label>
+      <label>Password<input name="password" type="password" autocomplete="new-password"></label>
+      <label class="span-2">Login notes<textarea name="notes" rows="3"></textarea></label>
+    </div>
+    <button class="primary-button" type="submit">Save encrypted account</button>
+  </form>
+</dialog>
+<%- include('partials/foot') %>

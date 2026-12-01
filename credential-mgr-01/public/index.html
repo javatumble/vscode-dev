@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A local-first credential manager dashboard." />
+    <title>Vaultboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Vaultboard home">vault<span>board</span></a>
+        <div class="security-status"><span aria-hidden="true"></span> Local vault</div>
+      </header>
+
+      <section class="heading-row" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Personal access</p>
+          <h1 id="page-title">Your credentials</h1>
+          <p class="subhead">Stored in this browser only.</p>
+        </div>
+        <button class="primary-button" id="open-form" type="button">Add credential</button>
+      </section>
+
+      <section class="toolbar" aria-label="Credential controls">
+        <label class="search-field">
+          <span class="visually-hidden">Search credentials</span>
+          <input id="search" type="search" placeholder="Search services or usernames" autocomplete="off" />
+        </label>
+        <p id="credential-count" class="credential-count" aria-live="polite"></p>
+      </section>
+
+      <section aria-label="Stored credentials">
+        <div id="empty-state" class="empty-state">
+          <p class="empty-mark" aria-hidden="true">+</p>
+          <h2>No credentials yet</h2>
+          <p>Add a service and username to start building your local vault.</p>
+          <button class="text-button" id="open-form-empty" type="button">Add your first credential</button>
+        </div>
+        <div id="credential-list" class="credential-list" hidden></div>
+      </section>
+    </main>
+
+    <dialog id="credential-dialog" aria-labelledby="dialog-title">
+      <form id="credential-form" method="dialog">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">New entry</p>
+            <h2 id="dialog-title">Add credential</h2>
+          </div>
+          <button class="icon-button" id="close-form" type="button" aria-label="Close">x</button>
+        </div>
+        <label>Service<input name="service" required placeholder="e.g. GitHub" maxlength="80" /></label>
+        <label>Username or email<input name="username" required placeholder="you@example.com" maxlength="120" /></label>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="cancel-form" type="button">Cancel</button>
+          <button class="primary-button" type="submit">Save credential</button>
+        </div>
+      </form>
+    </dialog>
+
+    <template id="credential-template">
+      <article class="credential-card">
+        <div class="credential-initial" aria-hidden="true"></div>
+        <div class="credential-details">
+          <h2></h2>
+          <p></p>
+        </div>
+        <button class="delete-button" type="button">Delete</button>
+      </article>
+    </template>
+    <script src="app.js"></script>
+  </body>
+</html>

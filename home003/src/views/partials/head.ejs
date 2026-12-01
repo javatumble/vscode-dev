@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173f35">
+  <title><%= title %> | Hearthwork</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="/board" aria-label="Hearthwork weekly board">
+      <span class="brand-mark" aria-hidden="true">H</span>
+      <span>Hearthwork</span>
+    </a>
+    <% if (currentUser) { %>
+      <div class="account">
+        <span><strong><%= currentUser.name %></strong> · <%= currentUser.role %></span>
+        <form action="/logout" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="button button-quiet" type="submit">Sign out</button>
+        </form>
+      </div>
+    <% } %>
+  </header>

@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A responsive, role-aware task manager with a Kanban workflow."
+    />
+    <title>Taskflow | Task Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <script
+      src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"
+      defer
+    ></script>
+    <script type="module" src="assets/js/app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="site-header">
+        <a class="brand" href="#" aria-label="Taskflow home">
+          <span class="brand-mark" aria-hidden="true"
+            ><i data-lucide="check-check"></i
+          ></span>
+          <span>Taskflow</span>
+        </a>
+        <button
+          class="icon-button"
+          id="theme-toggle"
+          type="button"
+          aria-label="Switch color theme"
+          title="Switch color theme"
+        >
+          <i data-lucide="sun"></i>
+        </button>
+      </header>
+
+      <main>
+        <section
+          class="auth-view"
+          id="auth-view"
+          aria-labelledby="auth-heading"
+        >
+          <div class="auth-intro">
+            <p class="eyebrow">Plan with clarity</p>
+            <h1 id="auth-heading">
+              Work moves better when priorities are visible.
+            </h1>
+            <p>
+              Organize tasks, track momentum, and keep ownership clear from one
+              focused workspace.
+            </p>
+            <div class="intro-metrics" aria-hidden="true">
+              <span><strong>3</strong> clear stages</span>
+              <span><strong>1</strong> shared view</span>
+            </div>
+          </div>
+
+          <div class="auth-panel">
+            <div
+              class="segmented-control"
+              role="tablist"
+              aria-label="Authentication options"
+            >
+              <button
+                id="login-tab"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="login-form"
+              >
+                Login
+              </button>
+              <button
+                id="register-tab"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="register-form"
+              >
+                Register
+              </button>
+            </div>
+
+            <form
+              id="login-form"
+              class="auth-form"
+              aria-labelledby="login-title"
+            >
+              <div>
+                <p class="eyebrow">Welcome back</p>
+                <h2 id="login-title">Sign in to your workspace</h2>
+              </div>
+              <label>
+                Email
+                <input
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="you@example.com"
+                  required
+                />
+              </label>
+              <label>
+                Password
+                <input
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  minlength="6"
+                  placeholder="At least 6 characters"
+                  required
+                />
+              </label>
+              <p class="form-message" data-form-message aria-live="polite"></p>
+              <button class="primary-button" type="submit">
+                Sign in <i data-lucide="arrow-right"></i>
+              </button>
+            </form>
+
+            <form
+              id="register-form"
+              class="auth-form"
+              aria-labelledby="register-title"
+              hidden
+            >
+              <div>
+                <p class="eyebrow">New workspace</p>
+                <h2 id="register-title">Create your account</h2>
+              </div>
+              <label>
+                Display name
+                <input
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  maxlength="40"
+                  placeholder="Your name"
+                  required
+                />
+              </label>
+              <label>
+                Email
+                <input
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="you@example.com"
+                  required
+                />
+              </label>
+              <label>
+                Password
+                <input
+                  name="password"
+                  type="password"
+                  autocomplete="new-password"
+                  minlength="6"
+                  placeholder="At least 6 characters"
+                  required
+                />
+              </label>
+              <p class="form-message" data-form-message aria-live="polite"></p>
+              <button class="primary-button" type="submit">
+                Create account <i data-lucide="user-plus"></i>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <section
+          class="dashboard"
+          id="dashboard"
+          aria-labelledby="dashboard-heading"
+          hidden
+        >
+          <header class="dashboard-header">
+            <div>
+              <p class="eyebrow" id="today-label"></p>
+              <h1 id="dashboard-heading">Good work starts here.</h1>
+            </div>
+            <div class="user-menu">
+              <span class="avatar" id="user-avatar" aria-hidden="true"></span>
+              <span class="user-details"
+                ><strong id="user-name"></strong><small id="user-role"></small
+              ></span>
+              <button
+                class="icon-button"
+                id="logout-button"
+                type="button"
+                aria-label="Sign out"
+                title="Sign out"
+              >
+                <i data-lucide="log-out"></i>
+              </button>
+            </div>
+          </header>
+
+          <section class="workspace-overview" aria-label="Task overview">
+            <div>
+              <p>Workspace progress</p>
+              <strong id="progress-label">0% complete</strong>
+            </div>
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-label="Completed tasks"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <span id="progress-bar"></span>
+            </div>
+            <div class="summary-stats">
+              <span><strong id="total-count">0</strong> total</span>
+              <span><strong id="due-count">0</strong> due soon</span>
+            </div>
+          </section>
+
+          <section class="task-composer" aria-labelledby="create-task-heading">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Quick add</p>
+                <h2 id="create-task-heading">Create a task</h2>
+              </div>
+              <i data-lucide="sparkles" aria-hidden="true"></i>
+            </div>
+            <form id="task-form" class="task-form">
+              <label class="title-field">
+                Title
+                <input
+                  name="title"
+                  type="text"
+                  maxlength="80"
+                  placeholder="What needs to happen?"
+                  required
+                />
+              </label>
+              <label class="description-field">
+                Description
+                <textarea
+                  name="description"
+                  rows="2"
+                  maxlength="300"
+                  placeholder="Add useful context"
+                ></textarea>
+              </label>
+              <label>
+                Due date
+                <input name="dueDate" type="date" required />
+              </label>
+              <label>
+                Priority
+                <select name="priority" required>
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </label>
+              <button class="primary-button create-button" type="submit">
+                <i data-lucide="plus"></i> Add task
+              </button>
+            </form>
+          </section>
+
+          <section class="board" aria-label="Task board">
+            <article class="task-column" data-status="todo">
+              <header class="column-header">
+                <span class="status-dot todo-dot" aria-hidden="true"></span>
+                <h2>To Do</h2>
+                <span class="count-badge" data-count="todo">0</span>
+              </header>
+              <div class="task-list" id="todo-list"></div>
+            </article>
+            <article class="task-column" data-status="in-progress">
+              <header class="column-header">
+                <span class="status-dot progress-dot" aria-hidden="true"></span>
+                <h2>In Progress</h2>
+                <span class="count-badge" data-count="in-progress">0</span>
+              </header>
+              <div class="task-list" id="in-progress-list"></div>
+            </article>
+            <article class="task-column" data-status="completed">
+              <header class="column-header">
+                <span class="status-dot complete-dot" aria-hidden="true"></span>
+                <h2>Completed</h2>
+                <span class="count-badge" data-count="completed">0</span>
+              </header>
+              <div class="task-list" id="completed-list"></div>
+            </article>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="edit-dialog" aria-labelledby="edit-dialog-title">
+      <form id="edit-form" class="dialog-form">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">Task details</p>
+            <h2 id="edit-dialog-title">Edit task</h2>
+          </div>
+          <button
+            class="icon-button"
+            id="close-dialog"
+            type="button"
+            aria-label="Close dialog"
+            title="Close"
+          >
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <input name="id" type="hidden" />
+        <label
+          >Title<input name="title" type="text" maxlength="80" required
+        /></label>
+        <label
+          >Description<textarea
+            name="description"
+            rows="4"
+            maxlength="300"
+          ></textarea>
+        </label>
+        <div class="dialog-grid">
+          <label>Due date<input name="dueDate" type="date" required /></label>
+          <label
+            >Priority
+            <select name="priority" required>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+          <label
+            >Status
+            <select name="status" required>
+              <option value="todo">To Do</option>
+              <option value="in-progress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="cancel-edit" type="button">
+            Cancel
+          </button>
+          <button class="primary-button" type="submit">
+            <i data-lucide="save"></i> Save changes
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <template id="task-template">
+      <article class="task-card">
+        <div class="task-card-top">
+          <span class="priority-pill"></span>
+          <div class="task-actions">
+            <button
+              class="icon-button move-button"
+              type="button"
+              aria-label="Move task"
+              title="Move task"
+            >
+              <i data-lucide="arrow-right"></i>
+            </button>
+            <button
+              class="icon-button edit-button"
+              type="button"
+              aria-label="Edit task"
+              title="Edit task"
+            >
+              <i data-lucide="pencil"></i>
+            </button>
+            <button
+              class="icon-button danger-button delete-button"
+              type="button"
+              aria-label="Delete task"
+              title="Delete task"
+            >
+              <i data-lucide="trash-2"></i>
+            </button>
+          </div>
+        </div>
+        <h3></h3>
+        <p class="task-description"></p>
+        <footer class="task-meta">
+          <span class="due-date"
+            ><i data-lucide="calendar-days"></i><time></time
+          ></span>
+          <span class="task-owner"></span>
+        </footer>
+      </article>
+    </template>
+  </body>
+</html>

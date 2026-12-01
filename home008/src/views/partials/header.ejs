@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Private household pet care records">
+  <title><%= title %> | PawLog</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="PawLog home"><span class="brand-mark">P</span> PawLog</a>
+    <% if (user) { %>
+      <nav aria-label="Primary navigation">
+        <a href="/">Today</a>
+        <a href="/manage">Records</a>
+        <span class="user-name"><%= user.name %> · <%= user.role %></span>
+        <form action="/logout" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="button quiet" type="submit">Sign out</button>
+        </form>
+      </nav>
+    <% } %>
+  </header>
+  <div class="disclaimer" role="note"><strong>Record-keeping only.</strong> PawLog does not provide medical advice. Contact a veterinarian about health concerns or treatment decisions.</div>
+  <% if (notice) { %><div class="notice" role="status"><%= notice %></div><% } %>
+  <main>

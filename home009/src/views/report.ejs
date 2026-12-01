@@ -1,0 +1,11 @@
+<%- include('partials/header') %>
+<div class="report-actions"><a class="button" href="/projects/<%= project.id %>">Back to project</a><button class="button button-primary" type="button" data-print>Print</button></div>
+<article class="print-report">
+  <header><p class="eyebrow">Project report</p><h1><%= project.name %></h1><p>Generated <%= new Date().toLocaleDateString() %> · <%= prettyStatus(project.status) %></p></header>
+  <section class="report-summary"><div><span>Revised budget</span><strong><%= formatMoney(totals.revised_budget_minor) %></strong></div><div><span>Actual spend</span><strong><%= formatMoney(totals.actual_minor) %></strong></div><div><span>Variance</span><strong><%= formatMoney(totals.variance_minor) %></strong></div></section>
+  <section><h2>Tasks</h2><table><thead><tr><th>Task</th><th>Status</th><th>Due</th><th class="number">Estimate</th><th class="number">Actual</th></tr></thead><tbody><% tasks.forEach((task) => { %><tr><td><%= task.title %></td><td><%= prettyStatus(task.status) %></td><td><%= formatDate(task.due_date) %></td><td class="number"><%= formatMoney(task.estimate_minor) %></td><td class="number"><%= formatMoney(task.actual_minor) %></td></tr><% }) %></tbody></table></section>
+  <section><h2>Purchases</h2><table><thead><tr><th>Item</th><th>Vendor</th><th>Status</th><th class="number">Amount</th></tr></thead><tbody><% purchases.forEach((purchase) => { %><tr><td><%= purchase.item %></td><td><%= purchase.vendor %></td><td><%= prettyStatus(purchase.status) %></td><td class="number"><%= formatMoney(purchase.amount_minor) %></td></tr><% }) %></tbody></table></section>
+  <section><h2>Decisions</h2><% decisions.forEach((decision) => { %><div class="report-record"><strong><%= decision.title %>: <%= decision.outcome %></strong><span><%= formatDate(decision.decided_on) %></span><p><%= decision.rationale %></p></div><% }) %></section>
+  <section><h2>Change orders</h2><% changeOrders.forEach((order) => { %><div class="report-record"><strong><%= order.title %> · <%= formatMoney(order.budget_delta_minor) %></strong><span><%= prettyStatus(order.status) %></span><p><%= order.scope_change %></p></div><% }) %></section>
+</article>
+<%- include('partials/footer') %>

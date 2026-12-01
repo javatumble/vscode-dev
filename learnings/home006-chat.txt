@@ -1,0 +1,338 @@
+User: ## 6. Household Budget and Bill Calendar
+
+Focuses on predictable household bills, cash-flow forecasting, and shared expense allocation.
+
+**Copilot prompt:**
+
+```text
+Build a household bill calendar and cash-flow forecaster using Node.js,
+Express, SQLite, EJS, vanilla CSS/JavaScript, Jest, and Supertest.
+
+Track recurring bills, variable bills, income events, due dates, autopay
+status, payment history, categories, household members, and configurable
+expense splits. Show a calendar, upcoming obligations, overdue bills, monthly
+totals, member balances, and a rolling 90-day forecast. This is not a banking
+integration: all entries are manual or imported from CSV.
+
+Represent money as integer minor units, never floating-point values. Build a
+testable recurrence engine supporting monthly dates, last-day-of-month rules,
+weekly schedules, and one-time exceptions. Use transactions when recording a
+payment and updating balances. Preserve an audit trail rather than silently
+rewriting payment history.
+
+Add authentication, household isolation, CSRF protection, Helmet, secure
+sessions, rate limiting, validation, accessible responsive views, printable
+reports, CSV export, migrations, indexes, seed data, Jest tests for money and
+recurrence logic, Supertest route tests, README, Dockerfile, health endpoint,
+graceful shutdown, and low-cost persistent SQLite deployment guidance.
+```
+Stack:
+- Node.js, Express, SQLite, EJS, vanilla CSS/JavaScript
+- Jest and Supertest
+- CommonJS
+- Use the public npm registry if the configured mirror lacks required packages
+- Use Node.js `crypto.scrypt` for passwords; do not add bcrypt
+
+
+GitHub Copilot: I’ll scaffold this as a complete runnable project, then validate the recurrence/money core and HTTP flows. I’m starting by loading the project setup guidance and checking the empty workspace plus available Node tooling.
+
+Read skill [project-setup-info-local]()
+
+Ran terminal command: node --version; npm --version
+
+Read []()
+
+The workspace is empty and Node 22/npm 10 are available. The controlling foundation is therefore the package manifest: my local hypothesis is that `better-sqlite3` and the Express middleware stack install cleanly on this runtime; `npm install` is the cheapest check, so I’ll establish that dependency surface first before building on it.
+
+Generating patch (40 lines) in [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+
+Ran terminal command: npm install
+Completed with input: npm install
+
+The mirror is missing `connect-sqlite3`, which directly triggers the prompt’s public-registry fallback. I’m rerunning the same focused dependency check against npmjs; if native SQLite still fails, I’ll swap only that storage adapter rather than widening the design.
+
+Ran terminal command: npm install --registry=https://registry.npmjs.org/
+
+The dependency foundation is valid on Node 22. I’ll now implement in four compact layers: schema/data services, recurrence and transactional payment logic, secured routes/views, then tests and deployment docs; the first executable checkpoint will be the domain unit tests before the HTTP/UI layer grows further.
+
+Created 5 todos
+
+I’m defining the invariant-heavy core first: integer money parsing, calendar-safe recurrence generation with exceptions, and a normalized SQLite schema whose payment transaction appends audit events and adjusts member balances atomically. This isolates the highest-risk behavior so it can be tested before routes depend on it.
+
+Generating patch (290 lines) in [](), [](), [](), [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+
+Ran terminal command: npm run migrate
+
+The schema executes cleanly. Next I’m wiring the authenticated request boundary around that core: scrypt credentials, session-backed CSRF tokens, household-scoped queries, rate-limited auth, validated entry/payment writes, and CSV import/export. Every mutation will derive `household_id` from the session rather than accepting it from the browser.
+
+Generating patch (294 lines) in [](), [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+
+Ran terminal command: node --check src/app.js; node --check src/server.js
+
+The secured server parses cleanly. I’m building the actual working surface now: a dense dashboard with 90-day calendar, overdue and upcoming payment actions, totals, balances, entry creation, split controls, member management, CSV tools, and a print-specific report. The visual system will stay utility-focused and responsive rather than turning the data into oversized cards.
+
+Generating patch (227 lines) in [](), [](), [](), [](), [](), [](), [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+The interface is in place; one server pass remains to back its member and split controls and to expose the entries/split matrix to the template. I also caught the CSP interaction with category color swatches and hosted fonts, so I’m explicitly allowing only those required style/font sources while keeping scripts self-only.
+
+Generating patch (60 lines) in []()
+
+
+```
+
+```
+The end-to-end feature surface is now connected, including exact basis-point split validation. I’m moving to executable coverage and operations: unit tests for money/recurrence, Supertest checks for CSRF/auth/isolation, a deterministic demo seed, and deployment artifacts. This next test run should expose any integration mistakes in the templates or session flow.
+
+Generating patch (284 lines) in [](), [](), [](), [](), [](), [](), [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+
+Ran terminal command: npm test
+Completed with input: npm test
+
+The first full run completed with enough output to be redirected, so I’m reading only its diagnostic result now. I’ll repair the same tested slice immediately if it’s a local integration failure, then rerun the identical suite.
+
+Read []()
+
+The failures are tightly local: the test helper started registration asynchronously but attempted Supertest assertions on its Promise, letting teardown close SQLite mid-request; separately, forecast’s payment key used a double-quoted SQLite delimiter, which SQLite treated as an identifier. I’m correcting those two points and rerunning the same suite.
+
+Generating patch (17 lines) in [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+
+Ran terminal command: npm test
+
+All 13 tests now pass, covering the exact money/recurrence/payment and security/isolation paths requested. I’m at the operational check: seed a real file-backed database, start the app, verify health and rendered pages in a browser, then inspect workspace diagnostics and container build availability.
+
+Starting: *Run full validation suite* (5/5)
+
+Ran terminal command: npm run seed
+
+Ran terminal command: docker --version
+Completed with input: docker --version
+
+Checked , no problems found
+
+The seed succeeds and VS Code reports no code errors; Docker is not installed here, so the Dockerfile can only be reviewed rather than built locally. I’m starting the app on port 3000 and loading browser tooling for the final desktop/mobile smoke check.
+
+Ran terminal command: $env:SESSION_SECRET='local-smoke-test-secret-at-least-32-bytes'; npm start
+
+
+
+Opened [Browser]()
+
+Ran Playwright code
+Completed with input: await page.getByLabel('Email').fill('demo@example.com'); await page.getByLabel('Password').fill('demo-household'); await page.getByRole('button', { name: 'Sign in' }).click(); await page.waitForURL('**/'); return { title: await page.title(), url: page.url(), h1: await page.getByRole('heading', { level: 1 }).textContent() };
+
+The seeded login succeeds and the authenticated dashboard renders. I’m doing the final responsive check at desktop and 390px mobile widths, specifically looking for horizontal overflow, failed resources, runtime console errors, and whether the main forecast and controls remain reachable.
+
+Ran Playwright code
+Completed with input: const issues = []; page.on('console', msg => { if (msg.type() === 'error') issues.push(`console: ${msg.text()}`); }); page.on('pageerror', err => issues.push(`page: ${err.message}`)); await page.setViewportSize({ width: 1440, height: 900 }); await page.reload(); await page.waitForLoadState('networkidle'); const desktop = await page.evaluate(() => ({ overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth, calendarItems: document.querySelectorAll('.calendar-item').length })); await page.setViewportSize({ width: 390, height: 844 }); await page.reload(); await page.waitForLoadState('networkidle'); const mobile = await page.evaluate(() => ({ overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth, calendarItems: document.querySelectorAll('.calendar-item').length, h1Visible: !!document.querySelector('h1')?.getClientRects().length })); return { desktop, mobile, issues };
+
+Ran Playwright code
+Completed with input: return page.evaluate(() => [...document.querySelectorAll('body *')].map(el => { const r = el.getBoundingClientRect(); return { tag: el.tagName, cls: el.className, text: (el.textContent || '').trim().slice(0, 40), left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width) }; }).filter(x => x.right > innerWidth + 1 || x.left < -1).slice(0, 20));
+
+Ran Playwright code
+Completed with input: return page.evaluate(() => ({ innerWidth, docClient: document.documentElement.clientWidth, docScroll: document.documentElement.scrollWidth, bodyClient: document.body.clientWidth, bodyScroll: document.body.scrollWidth, wide: [...document.querySelectorAll('*')].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => ({tag: el.tagName, cls: el.className, client: el.clientWidth, scroll: el.scrollWidth})).slice(0,20) }));
+
+The responsive probe found no runtime errors, but at the browser’s narrowest effective width the two-column metrics let long currency values protrude by 18px. I’m adding a narrow-width single-column rule for those metrics, then repeating the same overflow check before closing out.
+
+Generating patch (7 lines) in []()
+
+
+```
+
+```
+
+
+Ran Playwright code
+Completed with input: await page.reload(); await page.waitForLoadState('networkidle'); return page.evaluate(() => ({ viewport: innerWidth, overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth, documentWidth: document.documentElement.scrollWidth, visibleCalendarItems: [...document.querySelectorAll('.calendar-item')].filter(el => el.getClientRects().length).length }));
+
+Ran Playwright code
+Completed with input: return page.evaluate(() => [...document.querySelectorAll('body *')].map(el => { const r = el.getBoundingClientRect(); return { tag: el.tagName, cls: String(el.className), text: (el.textContent || '').trim().slice(0,30), left: Math.round(r.left), right: Math.round(r.right), client: el.clientWidth, scroll: el.scrollWidth }; }).filter(x => x.right > document.documentElement.clientWidth + 1 || (x.scroll > x.client + 1 && !['DIV','SPAN'].includes(x.tag))).slice(0,20));
+
+The repeated check was still using the prior cached stylesheet (`express.static` has a one-day max age), which is why the old two-column coordinates remained unchanged. I’m forcing a no-cache reload and rerunning the measurement; this distinguishes a real CSS miss from the browser cache.
+
+Ran Playwright code
+Completed with input: await page.setExtraHTTPHeaders({ 'Cache-Control': 'no-cache' }); await page.reload(); await page.waitForLoadState('networkidle'); return page.evaluate(() => ({ viewport: innerWidth, overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth, documentWidth: document.documentElement.scrollWidth, metricColumns: getComputedStyle(document.querySelector('.metric-grid')).gridTemplateColumns }));
+
+Captured screenshot of mobile household dashboard
+Completed with input: {
+  "pageId": "847783d0-2a86-4e4b-a554-125150ac1a06",
+  "element": "mobile household dashboard",
+  "selector": "body"
+}
+
+The uncached mobile render is clean with no horizontal overflow or console errors. One requirements pass surfaced a visibility gap: payment history is preserved transactionally but not yet exposed in the interface, so I’m adding a household-scoped recent-history table before the final test and health checks.
+
+Generating patch (26 lines) in [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+
+Ran terminal command: npm test
+
+Ran terminal command: Invoke-RestMethod http://localhost:3000/health | ConvertTo-Json -Compress
+
+Checked [](), [](), no problems found
+
+The final regression suite passes, the live health endpoint returns `{"status":"ok"}`, and diagnostics are clean. Because the running Node process predates the last payment-history route edit, I’m restarting it once so the URL I hand back reflects the final code.
+
+Killed terminal
+
+Ran terminal command: $env:SESSION_SECRET='local-smoke-test-secret-at-least-32-bytes'; npm start
+
+Completed: *Run full validation suite* (5/5)
+
+Built the complete Household Ledger application with secure authentication, household isolation, CSRF, recurrence forecasting, payment audits, expense splits, CSV tools, responsive views, migrations, seed data, tests, and deployment docs.
+
+Running at: **http://localhost:3000**
+
+Demo: `demo@example.com` / `demo-household`
+
+Validation: 13 tests passed, health endpoint OK, mobile/desktop checks passed. Docker wasn’t available locally to build the image.
+
+See `README.md` for setup and deployment guidance.
+
+Made changes.

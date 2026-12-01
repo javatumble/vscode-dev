@@ -1,0 +1,15 @@
+<%- include('partials/head') %>
+<header class="page-header"><div><p class="eyebrow">Spending intelligence</p><h1>Reports</h1></div><a class="secondary-button" href="/reports/expenses.csv?month=<%= month %>">Export CSV</a></header>
+<form class="filter-bar" method="get"><label>Report month<input type="month" name="month" value="<%= month %>" onchange="this.form.submit()"></label><div><span class="muted">Total spent</span><strong class="filter-total"><%= formatMoney(total) %></strong></div></form>
+<section class="report-hero">
+  <div><p class="eyebrow">Month over month</p><strong><%= change === null ? 'Add another month to compare' : `${Math.abs(change)}% ${change <= 0 ? 'lower' : 'higher'} than ${previousMonth}` %></strong><p class="muted">Previous total: <%= formatMoney(previousTotal) %></p></div>
+  <div class="trend-chart" aria-label="Six month spending trend">
+    <% const trendMax = Math.max(...trend.map((item) => item.total), 1); %>
+    <% trend.forEach((item) => { %><div class="trend-column"><span style="height: <%= Math.max((item.total / trendMax) * 100, 3) %>%" title="<%= formatMoney(item.total) %>"></span><small><%= item.month.slice(5) %></small></div><% }) %>
+  </div>
+</section>
+<div class="report-grid">
+  <section class="report-panel"><div class="section-title"><h2>By category</h2><span><%= categories.length %> categories</span></div><div class="bar-list"><% const categoryMax = Math.max(...categories.map((item) => item.total), 1); %><% categories.forEach((category) => { %><div class="bar-item"><div><strong><%= category.category %></strong><span><%= category.count %> purchases</span></div><strong><%= formatMoney(category.total) %></strong><div class="bar-track"><span style="width: <%= (category.total / categoryMax) * 100 %>%"></span></div></div><% }) %><% if (!categories.length) { %><p class="panel-empty">No category data for this month.</p><% } %></div></section>
+  <section class="report-panel"><div class="section-title"><h2>Top merchants</h2><span>By total spend</span></div><ol class="merchant-list"><% merchants.forEach((merchant) => { %><li><span><strong><%= merchant.merchant %></strong><small><%= merchant.count %> visits</small></span><strong><%= formatMoney(merchant.total) %></strong></li><% }) %></ol><% if (!merchants.length) { %><p class="panel-empty">No merchant data for this month.</p><% } %></section>
+</div>
+<%- include('partials/foot') %>

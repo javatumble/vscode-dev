@@ -1,0 +1,85 @@
+<%- include('partials/head') %>
+<header class="page-heading">
+  <div><p class="eyebrow"><%= household.name %></p><h1>Cash-flow outlook</h1></div>
+  <details class="action-menu"><summary class="button primary">Add an entry</summary>
+    <form method="post" action="/entries" class="form-grid popover-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label class="wide">Name<input name="name" maxlength="120" required></label>
+      <label>Type<select name="kind"><option value="bill">Bill</option><option value="income">Income</option></select></label>
+      <label>Amount<input name="amount" inputmode="decimal" placeholder="0.00" required></label>
+      <label>First date<input name="startDate" type="date" value="<%= today %>" required></label>
+      <label>Schedule<select name="recurrence"><option value="monthly">Monthly</option><option value="last_day">Last day monthly</option><option value="weekly">Weekly</option><option value="once">One time</option></select></label>
+      <label>Category<select name="categoryId"><option value="">Uncategorized</option><% categories.forEach((category) => { %><option value="<%= category.id %>"><%= category.name %></option><% }) %></select></label>
+      <div class="check-row"><label><input type="checkbox" name="autopay"> Autopay</label><label><input type="checkbox" name="variable"> Variable</label></div>
+      <button class="button primary wide" type="submit">Add entry</button>
+    </form>
+  </details>
+</header>
+
+<section class="metric-grid" aria-label="This month">
+  <article><span>Expected income</span><strong><%= formatMoney(monthly.income, household.currency) %></strong></article>
+  <article><span>Scheduled bills</span><strong><%= formatMoney(monthly.bill, household.currency) %></strong></article>
+  <article><span>Month margin</span><strong class="<%= monthly.income - monthly.bill < 0 ? 'negative' : 'positive' %>"><%= formatMoney(monthly.income - monthly.bill, household.currency) %></strong></article>
+  <article><span>Overdue</span><strong class="negative"><%= overdue.length %></strong></article>
+</section>
+
+<div class="dashboard-grid">
+  <section class="panel obligations" aria-labelledby="upcoming-title">
+    <div class="section-heading"><div><p class="eyebrow">Next up</p><h2 id="upcoming-title">Upcoming obligations</h2></div><span><%= upcoming.length %> shown</span></div>
+    <% if (!upcoming.length) { %><p class="quiet">No unpaid entries in the forecast.</p><% } %>
+    <% upcoming.forEach((item) => { %>
+      <article class="obligation-row">
+        <time datetime="<%= item.date %>"><span><%= new Date(item.date + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }) %></span><strong><%= item.date.slice(8) %></strong></time>
+        <div class="obligation-name"><strong><%= item.name %></strong><small><%= item.category_name || 'Uncategorized' %><%= item.autopay ? ' · autopay' : '' %></small></div>
+        <span class="amount <%= item.kind === 'income' ? 'positive' : '' %>"><%= item.kind === 'income' ? '+' : '' %><%= formatMoney(item.amount_minor, household.currency) %></span>
+        <% if (item.kind === 'bill') { %>
+          <details class="pay-action"><summary aria-label="Record payment for <%= item.name %>">Pay</summary>
+            <form action="/payments" method="post" class="stack compact-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="entryId" value="<%= item.entry_id %>"><input type="hidden" name="occurrenceDate" value="<%= item.date %>">
+              <label>Amount<input name="amount" value="<%= (item.amount_minor / 100).toFixed(2) %>" required></label>
+              <label>Paid date<input name="paidDate" type="date" value="<%= today %>" required></label>
+              <label>Paid by<select name="memberId"><option value="">Household</option><% members.forEach((member) => { %><option value="<%= member.id %>"><%= member.name %></option><% }) %></select></label>
+              <label>Note<input name="note" maxlength="500"></label><button class="button primary" type="submit">Record</button>
+            </form>
+          </details>
+        <% } %>
+      </article>
+    <% }) %>
+  </section>
+
+  <aside class="panel" aria-labelledby="balances-title">
+    <div class="section-heading"><div><p class="eyebrow">Shared costs</p><h2 id="balances-title">Member balances</h2></div></div>
+    <ul class="balance-list"><% members.forEach((member) => { %><li><span><%= member.name %></span><strong class="<%= member.balance_minor < 0 ? 'positive' : member.balance_minor > 0 ? 'negative' : '' %>"><%= formatMoney(member.balance_minor, household.currency) %></strong></li><% }) %></ul>
+    <details><summary class="text-action">Add household member</summary><form action="/members" method="post" class="inline-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label><span class="sr-only">Member name</span><input name="name" placeholder="Name" maxlength="80" required></label><button class="button" type="submit">Add</button></form></details>
+  </aside>
+</div>
+
+<section class="panel overdue-panel" aria-labelledby="overdue-title">
+  <div class="section-heading"><div><p class="eyebrow alert-text">Needs attention</p><h2 id="overdue-title">Overdue bills</h2></div><span><%= overdue.length %></span></div>
+  <% if (!overdue.length) { %><p class="quiet">Nothing overdue.</p><% } else { %>
+    <div class="table-wrap"><table><thead><tr><th>Bill</th><th>Due</th><th>Amount</th><th>Autopay</th></tr></thead><tbody><% overdue.forEach((item) => { %><tr><td><%= item.name %></td><td><%= item.date %></td><td><%= formatMoney(item.amount_minor, household.currency) %></td><td><%= item.autopay ? 'Yes' : 'No' %></td></tr><% }) %></tbody></table></div>
+  <% } %>
+</section>
+
+<section class="panel overdue-panel" aria-labelledby="history-title">
+  <div class="section-heading"><div><p class="eyebrow">Append-only record</p><h2 id="history-title">Payment history</h2></div><span>Latest 20</span></div>
+  <% if (!payments.length) { %><p class="quiet">No payments recorded yet.</p><% } else { %>
+    <div class="table-wrap"><table><thead><tr><th>Paid</th><th>Bill</th><th>Occurrence</th><th>Paid by</th><th class="number">Amount</th></tr></thead><tbody><% payments.forEach((payment) => { %><tr><td><%= payment.paid_date %></td><td><%= payment.entry_name %></td><td><%= payment.occurrence_date %></td><td><%= payment.member_name || 'Household' %></td><td class="number"><%= formatMoney(payment.amount_minor, household.currency) %></td></tr><% }) %></tbody></table></div>
+  <% } %>
+</section>
+
+<section class="panel forecast-panel" aria-labelledby="forecast-title">
+  <div class="section-heading"><div><p class="eyebrow"><%= today %> to <%= end %></p><h2 id="forecast-title">Rolling 90-day calendar</h2></div><div class="segmented" role="group" aria-label="Filter forecast"><button type="button" class="active" data-filter="all">All</button><button type="button" data-filter="bill">Bills</button><button type="button" data-filter="income">Income</button></div></div>
+  <div class="calendar" data-calendar>
+    <% forecast.forEach((item) => { %><article class="calendar-item" data-kind="<%= item.kind %>"><time datetime="<%= item.date %>"><%= new Date(item.date + 'T00:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }) %></time><i style="--category-color:<%= item.category_color || '#777' %>"></i><span><%= item.name %></span><strong><%= item.kind === 'income' ? '+' : '-' %><%= formatMoney(item.amount_minor, household.currency) %></strong><small><%= item.paid ? 'paid' : item.autopay ? 'autopay' : '' %></small></article><% }) %>
+  </div>
+</section>
+
+<div class="management-grid">
+  <section class="panel" aria-labelledby="splits-title"><div class="section-heading"><div><p class="eyebrow">Allocation</p><h2 id="splits-title">Expense splits</h2></div></div>
+    <% if (!entries.filter((entry) => entry.kind === 'bill').length) { %><p class="quiet">Add a bill to configure its split.</p><% } %>
+    <% entries.filter((entry) => entry.kind === 'bill').forEach((entry) => { %><details class="split-entry"><summary><span><%= entry.name %></span><small>Edit percentages</small></summary><form action="/entries/<%= entry.id %>/splits" method="post" class="split-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><% members.forEach((member) => { const split = splits.find((value) => value.entry_id === entry.id && value.member_id === member.id); %><label><%= member.name %><span><input name="member_<%= member.id %>" inputmode="decimal" value="<%= split ? (split.basis_points / 100).toFixed(2) : '0.00' %>">%</span></label><% }) %><button class="button" type="submit">Save split</button></form></details><% }) %>
+  </section>
+  <section class="panel" aria-labelledby="import-title"><div class="section-heading"><div><p class="eyebrow">Bulk entry</p><h2 id="import-title">CSV import</h2></div></div><form action="/import.csv" method="post" class="stack"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>CSV data <small>Headers: name, kind, amount_minor, recurrence, start_date, autopay, variable</small><textarea name="csv" rows="7" required></textarea></label><button class="button" type="submit">Import entries</button></form></section>
+</div>
+<%- include('partials/foot') %>

@@ -1,0 +1,31 @@
+<%- include('partials/header') %>
+<div class="page-heading"><div><p class="eyebrow">People and procedures</p><h1>Household plan</h1></div></div>
+<form class="search-bar" method="get" action="/plan" role="search">
+  <label for="kind-filter">Section</label>
+  <select id="kind-filter" name="kind"><option value="">All sections</option><% Object.entries(kinds).forEach(([value, label]) => { %><option value="<%= value %>" <%= kind === value ? 'selected' : '' %>><%= label %></option><% }) %></select>
+  <label for="search">Search</label><input id="search" name="q" value="<%= query %>" maxlength="100"><button class="button" type="submit">Search</button>
+</form>
+
+<details class="entry-form" open>
+  <summary>Add plan entry</summary>
+  <form method="post" action="/plan" class="form-grid">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Section <select name="kind" required><% Object.entries(kinds).forEach(([value, label]) => { %><option value="<%= value %>"><%= label %></option><% }) %></select></label>
+    <label>Scenario <input name="scenario" value="All hazards" maxlength="80" required></label>
+    <label class="wide">Title <input name="title" maxlength="160" required></label>
+    <label class="wide">Instructions or reference <textarea name="details" rows="3" maxlength="4000"></textarea></label>
+    <label class="check"><input type="checkbox" name="completed"> Checklist action complete</label>
+    <label class="check sensitive"><input type="checkbox" name="sensitive"> Mark as sensitive</label>
+    <p class="field-note wide">Sensitive entries are excluded from ordinary exports and printed plans. Never store government identifiers, passwords, or full financial credentials.</p>
+    <button class="button primary" type="submit">Add entry</button>
+  </form>
+</details>
+
+<div class="table-wrap">
+  <table><thead><tr><th>Section</th><th>Scenario</th><th>Entry</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+  <tbody>
+    <% entries.forEach((entry) => { %><tr><td><%= kinds[entry.kind] %></td><td><%= entry.scenario %></td><td><strong><%= entry.title %></strong><p><%= entry.details %></p></td><td><% if (entry.sensitive) { %><span class="badge sensitive">Sensitive</span><% } %><% if (entry.completed) { %><span class="badge ready">Complete</span><% } %></td><td><form method="post" action="/delete/entry/<%= entry.id %>" data-confirm="Delete this entry?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="icon-button" type="submit" title="Delete entry" aria-label="Delete <%= entry.title %>">&times;</button></form></td></tr><% }) %>
+  </tbody></table>
+  <% if (!entries.length) { %><p class="empty">No matching entries.</p><% } %>
+</div>
+<%- include('partials/footer') %>

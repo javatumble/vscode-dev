@@ -1,0 +1,13 @@
+<%- include('../partials/header') %>
+<div class="title-row"><div><p class="eyebrow">Catalog</p><h1>All items</h1></div><% if (user.role !== 'viewer') { %><a class="button primary" href="/items/new">Add item</a><% } %></div>
+<form class="search-bar" method="get" action="/items" role="search">
+  <label for="q">Search inventory</label><div><input id="q" name="q" value="<%= query %>" placeholder="Name, serial number, or description"><button class="button secondary" type="submit">Search</button></div>
+</form>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Room</th><th>Category</th><th>Serial</th><th class="numeric">Replacement value</th></tr></thead><tbody>
+  <% items.forEach((item) => { %><tr><td><a href="/items/<%= item.id %>"><strong><%= item.name %></strong></a></td><td><%= item.room_name || 'Unassigned' %></td><td><%= item.category_name || 'Uncategorized' %></td><td><%= item.serial_number || '—' %></td><td class="numeric"><%= currency(item.replacement_value_cents) %></td></tr><% }) %>
+</tbody></table></div>
+<% if (!items.length) { %><p class="empty">No inventory items match this view.</p><% } %>
+<nav class="pagination" aria-label="Inventory pages">
+  <% if (page > 1) { %><a href="/items?q=<%= encodeURIComponent(query) %>&page=<%= page - 1 %>">Previous</a><% } %><span>Page <%= page %> of <%= pages %></span><% if (page < pages) { %><a href="/items?q=<%= encodeURIComponent(query) %>&page=<%= page + 1 %>">Next</a><% } %>
+</nav>
+<%- include('../partials/footer') %>

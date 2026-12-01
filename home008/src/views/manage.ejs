@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+<section class="page-heading"><div><p class="eyebrow">Household</p><h1>Records</h1><p class="lead">Pets, care team, treatments, and visits.</p></div></section>
+
+<div class="record-grid">
+  <% if (user.role === 'owner') { %>
+  <details open><summary>Add pet</summary><form action="/pets" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Name<input name="name" required maxlength="80"></label><label>Species<input name="species" required maxlength="80"></label><label>Breed<input name="breed" maxlength="100"></label><label>Birth date<input type="date" name="birthDate"></label><label>Allergies<textarea name="allergies" maxlength="500"></textarea></label><label>Veterinary contact<textarea name="veterinaryContact" maxlength="500"></textarea></label><button class="button primary">Add pet</button>
+  </form></details>
+  <details><summary>Add caregiver</summary><form action="/caregivers" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Name<input name="name" required maxlength="80"></label><label>Email<input type="email" name="email" required></label><label>Temporary password<input type="password" name="password" minlength="10" required></label><label>Role<select name="role"><option value="caregiver">Caregiver — record care</option><option value="viewer">Viewer — read only</option><option value="owner">Owner — manage household</option></select></label><button class="button primary">Add caregiver</button>
+  </form></details>
+  <details><summary>Add medication</summary><form action="/medications" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Pet<select name="petId"><% pets.forEach(p => { %><option value="<%= p.id %>"><%= p.name %></option><% }) %></select></label><label>Name<input name="name" required maxlength="120"></label><label>Dosage<input name="dosage" required maxlength="120"></label><label>Instructions<textarea name="instructions" maxlength="500"></textarea></label><label>Prescriber<input name="prescribedBy" maxlength="120"></label><label class="check-label"><input type="checkbox" name="asNeeded" value="yes"> As needed</label><label>Effective date<input type="date" name="effectiveFrom"></label><label>Daily times, comma separated<input name="times" placeholder="08:00, 20:00"></label><button class="button primary">Add medication</button>
+  </form></details>
+  <details><summary>Change prescription schedule</summary><form action="/schedules" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Medication<select name="medicationId"><% medications.forEach(m => { %><option value="<%= m.id %>"><%= m.pet_name %> · <%= m.name %></option><% }) %></select></label><label>Effective date<input type="date" name="effectiveFrom" required></label><label>Daily times<input name="times" required placeholder="08:00, 20:00"></label><button class="button primary">Replace schedule</button>
+  </form></details>
+  <% } %>
+  <% if (user.role !== 'viewer') { %>
+  <details><summary>Record vaccination</summary><form action="/vaccinations" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Pet<select name="petId"><% pets.forEach(p => { %><option value="<%= p.id %>"><%= p.name %></option><% }) %></select></label><label>Vaccine<input name="name" required maxlength="120"></label><label>Administered<input type="date" name="administeredOn" required></label><label>Next due<input type="date" name="dueOn"></label><label>Provider<input name="provider" maxlength="200"></label><label>Lot number<input name="lotNumber" maxlength="100"></label><button class="button secondary">Record vaccination</button>
+  </form></details>
+  <details><summary>Add appointment</summary><form action="/appointments" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Pet<select name="petId"><% pets.forEach(p => { %><option value="<%= p.id %>"><%= p.name %></option><% }) %></select></label><label>Date and time<input type="datetime-local" name="startsAt" required></label><label>Clinic<input name="clinic" required maxlength="200"></label><label>Reason<input name="reason" required maxlength="200"></label><label>Note<textarea name="note" maxlength="500"></textarea></label><button class="button secondary">Add appointment</button>
+  </form></details>
+  <% } %>
+</div>
+<section><div class="section-heading"><h2>Care team</h2></div><div class="table-scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr></thead><tbody><% caregivers.forEach(c => { %><tr><td><%= c.name %></td><td><%= c.email %></td><td><%= c.role %></td><td><%= c.active ? 'Active' : 'Inactive' %></td></tr><% }) %></tbody></table></div></section>
+<%- include('partials/footer') %>

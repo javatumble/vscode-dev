@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title><%= title %> | Ledgerly</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="<%= user ? 'app-shell' : 'auth-shell' %>">
+<% if (user) { %>
+  <aside class="sidebar">
+    <a class="brand" href="/dashboard"><span class="brand-mark">L</span><span>Ledgerly</span></a>
+    <nav aria-label="Primary navigation">
+      <a class="nav-link <%= path === '/dashboard' ? 'active' : '' %>" href="/dashboard">Overview</a>
+      <a class="nav-link <%= path.startsWith('/accounts') ? 'active' : '' %>" href="/accounts">Accounts</a>
+      <a class="nav-link <%= path.startsWith('/bills') ? 'active' : '' %>" href="/bills">Bills</a>
+      <a class="nav-link <%= path.startsWith('/expenses') ? 'active' : '' %>" href="/expenses">Expenses</a>
+      <a class="nav-link <%= path.startsWith('/reports') ? 'active' : '' %>" href="/reports">Reports</a>
+    </nav>
+    <form action="/logout" method="post" class="sidebar-foot">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <span><%= user.name %></span>
+      <button class="text-button" type="submit">Sign out</button>
+    </form>
+  </aside>
+  <main class="main-content">
+<% } %>

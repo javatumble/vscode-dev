@@ -1,0 +1,25 @@
+<%- include('partials/head') %>
+<section class="auth-shell">
+  <div class="auth-intro">
+    <p class="eyebrow">Your household ledger</p>
+    <h1>Know where every unit goes.</h1>
+    <p>Record cumulative readings, understand costs, and catch unusual use with rules you can inspect.</p>
+    <div class="utility-stripe" aria-hidden="true"><span></span><span></span><span></span></div>
+  </div>
+  <form class="panel auth-form" action="/<%= mode %>" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h2><%= mode === 'login' ? 'Welcome back' : 'Create your household' %></h2>
+    <% if (mode === 'register') { %>
+      <label>Household name<input name="householdName" required autocomplete="organization"></label>
+    <% } %>
+    <label>Email<input type="email" name="email" required autocomplete="email"></label>
+    <label>Password<input type="password" name="password" required minlength="10" autocomplete="<%= mode === 'login' ? 'current-password' : 'new-password' %>"></label>
+    <% if (mode === 'register') { %>
+      <label>Timezone<input name="timezone" value="UTC" required aria-describedby="timezone-help"><small id="timezone-help">IANA name, such as America/New_York</small></label>
+      <label>Currency<input name="currency" value="USD" required maxlength="3"></label>
+    <% } %>
+    <button class="button primary" type="submit"><%= mode === 'login' ? 'Sign in' : 'Create household' %></button>
+    <p class="form-switch"><%= mode === 'login' ? 'New here?' : 'Already registered?' %> <a href="/<%= mode === 'login' ? 'register' : 'login' %>"><%= mode === 'login' ? 'Create a household' : 'Sign in' %></a></p>
+  </form>
+</section>
+<%- include('partials/foot') %>

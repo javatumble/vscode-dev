@@ -1,0 +1,16 @@
+<%- include('partials/header') %>
+<div class="page-heading"><div><p class="eyebrow">Kits and rotation</p><h1>Supply kits</h1></div></div>
+<details class="entry-form" open><summary>Add supply</summary>
+  <form method="post" action="/supplies" class="form-grid">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Kit name <input name="kit_name" maxlength="120" required></label><label>Item <input name="name" maxlength="160" required></label>
+    <label>On hand <input name="quantity" type="number" min="0" step="0.1" value="1" required></label><label>Unit <input name="unit" value="item" maxlength="30" required></label>
+    <label>Target <input name="target_quantity" type="number" min="0" step="0.1" value="1" required></label><label>Expiration <input name="expiration_date" type="date"></label>
+    <label>Scenario <input name="scenario" value="All hazards" maxlength="80" required></label><label class="check sensitive"><input type="checkbox" name="sensitive"> Mark as sensitive</label>
+    <button class="button primary" type="submit">Add supply</button>
+  </form>
+</details>
+<div class="table-wrap"><table><thead><tr><th>Kit</th><th>Item</th><th>Quantity</th><th>Expires</th><th>Scenario</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody>
+  <% items.forEach((item) => { const ready = item.quantity >= item.target_quantity; %><tr><td><%= item.kit_name %></td><td><strong><%= item.name %></strong> <% if (item.sensitive) { %><span class="badge sensitive">Sensitive</span><% } %></td><td><span class="badge <%= ready ? 'ready' : 'warning' %>"><%= item.quantity %> / <%= item.target_quantity %> <%= item.unit %></span></td><td><%= item.expiration_date || 'Not set' %></td><td><%= item.scenario %></td><td><form method="post" action="/delete/supply/<%= item.id %>" data-confirm="Delete this supply?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="icon-button" type="submit" aria-label="Delete <%= item.name %>" title="Delete supply">&times;</button></form></td></tr><% }) %>
+</tbody></table><% if (!items.length) { %><p class="empty">No supplies recorded.</p><% } %></div>
+<%- include('partials/footer') %>

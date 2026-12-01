@@ -1,0 +1,48 @@
+:root {
+  --ink: #17211d;
+  --muted: #64716b;
+  --paper: #f7f7f2;
+  --surface: #ffffff;
+  --line: #dce1d7;
+  --accent: #dced72;
+  --accent-ink: #20320b;
+  --danger: #a63d2b;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: repeating-linear-gradient(90deg, transparent 0, transparent 39px, rgba(23, 33, 29, .025) 40px), var(--paper); color: var(--ink); font-family: Manrope, sans-serif; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+.shell { width: min(100% - 32px, 960px); margin: 0 auto; padding: 72px 0; }
+.topbar, .toolbar, .credential-card, .dialog-heading, .dialog-actions { display: flex; align-items: center; }
+.topbar { justify-content: space-between; gap: 24px; }
+.eyebrow { margin: 0 0 6px; color: var(--muted); font: 500 12px/1.2 "DM Mono", monospace; letter-spacing: 0; text-transform: uppercase; }
+h1, h2, p { margin-top: 0; }
+h1 { margin-bottom: 0; font-size: clamp(32px, 5vw, 52px); line-height: 1; letter-spacing: 0; }
+h2 { letter-spacing: 0; }
+.primary-button, .secondary-button, .icon-button { min-height: 42px; border: 1px solid var(--ink); border-radius: 5px; font-weight: 700; }
+.primary-button { padding: 0 16px; background: var(--accent); color: var(--accent-ink); }
+.secondary-button { padding: 0 16px; background: var(--surface); color: var(--ink); }
+.icon-button { width: 42px; background: var(--surface); color: var(--ink); font-size: 20px; }
+.toolbar { justify-content: space-between; gap: 16px; margin: 48px 0 16px; }
+.search-field { flex: 1; }
+input { width: 100%; min-height: 46px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--ink); padding: 0 13px; }
+input:focus { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.count { flex: none; margin: 0; color: var(--muted); font: 500 12px "DM Mono", monospace; white-space: nowrap; }
+.credential-list { display: grid; gap: 10px; }
+.credential-card { justify-content: space-between; gap: 16px; min-height: 82px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.credential-card h2 { margin: 0 0 4px; font-size: 16px; }
+.credential-card p { margin: 0; color: var(--muted); font: 400 13px "DM Mono", monospace; overflow-wrap: anywhere; }
+.delete-button { border: 0; background: transparent; color: var(--danger); font: 600 13px Manrope, sans-serif; }
+.empty-state { padding: 64px 24px; border: 1px dashed #b6bdb0; text-align: center; }
+.empty-state h2 { margin-bottom: 8px; }
+.empty-state > p:last-child { margin-bottom: 0; color: var(--muted); }
+dialog { width: min(calc(100% - 32px), 480px); border: 1px solid var(--ink); border-radius: 6px; padding: 0; color: var(--ink); }
+dialog::backdrop { background: rgba(23, 33, 29, .4); }
+dialog form { display: grid; gap: 16px; padding: 24px; }
+dialog label { display: grid; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.dialog-heading { justify-content: space-between; gap: 16px; }
+.dialog-heading h2 { margin-bottom: 0; font-size: 24px; }
+.dialog-actions { justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+@media (max-width: 560px) { .shell { width: min(100% - 24px, 960px); padding: 40px 0; } .topbar, .toolbar { align-items: stretch; flex-direction: column; } .primary-button { min-height: 46px; } .count { text-align: right; } }

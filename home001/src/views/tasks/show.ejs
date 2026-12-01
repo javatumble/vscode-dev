@@ -1,0 +1,9 @@
+<%- include('../partials/header') %>
+<div class="page-heading"><div><p class="eyebrow"><a href="/assets/<%= task.asset_id %>"><%= task.asset_name %></a></p><h1><%= task.title %></h1><p>Every <%= task.recurrence_value %> <%= task.recurrence_unit %></p></div><div class="due-block"><span>Next due</span><strong><%= task.next_due_on %></strong></div></div>
+<div class="split-layout wide-main">
+  <section aria-labelledby="history-heading"><div class="section-heading"><h2 id="history-heading">Completion history</h2></div>
+    <% if (!completions.length) { %><div class="empty-state"><p>No completions recorded yet.</p></div><% } else { %><div class="table-wrap"><table><thead><tr><th>Date</th><th>Notes</th><th>Cost</th><th>Recorded by</th></tr></thead><tbody><% completions.forEach((completion) => { %><tr><td><%= completion.completed_on %></td><td><%= completion.notes || '—' %></td><td><%= formatMoney(completion.cost_cents) %></td><td><%= completion.completed_by %></td></tr><% }) %></tbody></table></div><% } %>
+  </section>
+  <aside class="panel"><form class="form-stack" method="post" action="/tasks/<%= task.id %>/complete"><h2>Mark complete</h2><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Completed on<input type="date" name="completedOn" value="<%= today %>" required></label><label>Actual cost<input type="number" name="cost" min="0" step="0.01"></label><label>Notes<textarea name="notes" rows="4" maxlength="2000"></textarea></label><button class="button primary" type="submit">Record completion</button></form></aside>
+</div>
+<%- include('../partials/footer') %>

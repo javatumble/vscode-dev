@@ -1,0 +1,18 @@
+<%- include('../partials/header') %>
+<section class="auth-layout" aria-labelledby="page-title">
+  <div class="auth-intro">
+    <p class="eyebrow">Home maintenance scheduler</p>
+    <h1 id="page-title">Keep every home working.</h1>
+    <p>One dependable schedule for equipment, warranties, service records, and the work that comes next.</p>
+  </div>
+  <form class="panel form-stack" method="post" action="/login">
+    <h2>Sign in</h2>
+    <% if (error) { %><p class="alert" role="alert"><%= error %></p><% } %>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Email<input type="email" name="email" autocomplete="email" required></label>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="button primary" type="submit">Sign in</button>
+    <p class="form-note">New here? <a href="/register">Create an account</a></p>
+  </form>
+</section>
+<%- include('../partials/footer') %>

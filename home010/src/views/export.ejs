@@ -1,0 +1,41 @@
+<%- include('partials/header') %>
+<section class="narrow">
+  <p class="eyebrow">Portable records</p>
+  <h1>Export household plan</h1>
+  <p>
+    Ordinary exports exclude every plan, supply, and drill record explicitly
+    marked sensitive.
+  </p>
+  <form method="post" action="/export" class="stacked-form export-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <fieldset>
+      <legend>Format</legend>
+      <label class="check"
+        ><input type="radio" name="format" value="json" checked /> JSON</label
+      ><label class="check"
+        ><input type="radio" name="format" value="csv" /> CSV</label
+      >
+    </fieldset>
+    <label class="check sensitive"
+      ><input
+        id="include-sensitive"
+        type="checkbox"
+        name="include_sensitive"
+        value="yes"
+      />
+      Include sensitive fields</label
+    >
+    <div id="sensitive-confirm" hidden>
+      <label
+        >Type <strong>INCLUDE</strong> to confirm
+        <input name="confirm_sensitive" autocomplete="off"
+      /></label>
+      <p class="field-note">
+        The downloaded file may expose contact, medical, utility, or
+        document-reference details.
+      </p>
+    </div>
+    <button class="button primary" type="submit">Download export</button>
+  </form>
+</section>
+<%- include('partials/footer') %>

@@ -1,0 +1,16 @@
+<%- include('partials/head') %>
+<section class="auth-panel" aria-labelledby="page-title">
+  <p class="eyebrow">Start a shared ledger</p>
+  <h1 id="page-title">Create your household.</h1>
+  <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+  <form method="post" action="/register" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Your name<input name="name" autocomplete="name" maxlength="80" required></label>
+    <label>Household name<input name="householdName" maxlength="100" required></label>
+    <label>Email<input name="email" type="email" autocomplete="email" required></label>
+    <label>Password <small>At least 10 characters</small><input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
+    <button class="button primary" type="submit">Create household</button>
+  </form>
+  <p>Already registered? <a href="/login">Sign in</a></p>
+</section>
+<%- include('partials/foot') %>

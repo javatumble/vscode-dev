@@ -1,0 +1,24 @@
+{
+  "name": "credential-manager",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A LocalStorage-first credential manager dashboard with an Express API boundary.",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "jest --runInBand"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "jest": "^30.0.5"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "coveragePathIgnorePatterns": [
+      "/node_modules/"
+    ]
+  }
+}

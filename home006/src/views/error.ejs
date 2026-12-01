@@ -1,0 +1,8 @@
+<%- include('partials/head') %>
+<section class="empty-state">
+  <p class="eyebrow">Household Ledger</p>
+  <h1><%= title %></h1>
+  <p><%= message %></p>
+  <a class="button primary" href="<%= user ? '/' : '/login' %>">Go back</a>
+</section>
+<%- include('partials/foot') %>

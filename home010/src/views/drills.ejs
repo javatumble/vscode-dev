@@ -1,0 +1,10 @@
+<%- include('partials/header') %>
+<div class="page-heading"><div><p class="eyebrow">Practice and improve</p><h1>Drill history</h1></div></div>
+<details class="entry-form" open><summary>Record drill</summary><form method="post" action="/drills" class="form-grid">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Scenario <input name="scenario" maxlength="80" required></label><label>Date <input name="occurred_on" type="date" required></label>
+  <label>Duration in minutes <input name="duration_minutes" type="number" min="0" max="1440"></label><label>Participants <input name="participants" maxlength="1000"></label>
+  <label class="wide">Lessons and follow-up <textarea name="notes" maxlength="4000" rows="3"></textarea></label><label class="check sensitive"><input type="checkbox" name="sensitive"> Mark as sensitive</label><button class="button primary" type="submit">Record drill</button>
+</form></details>
+<div class="timeline"><% drills.forEach((drill) => { %><article><time datetime="<%= drill.occurred_on %>"><%= drill.occurred_on %></time><div><h2><%= drill.scenario %> <% if (drill.sensitive) { %><span class="badge sensitive">Sensitive</span><% } %></h2><p><%= drill.duration_minutes == null ? 'Duration not recorded' : `${drill.duration_minutes} minutes` %> &middot; <%= drill.participants || 'Participants not recorded' %></p><p><%= drill.notes %></p></div><form method="post" action="/delete/drill/<%= drill.id %>" data-confirm="Delete this drill record?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="icon-button" type="submit" aria-label="Delete drill" title="Delete drill">&times;</button></form></article><% }) %></div>
+<% if (!drills.length) { %><p class="empty">No drills recorded.</p><% } %>
+<%- include('partials/footer') %>

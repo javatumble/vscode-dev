@@ -1,0 +1,8 @@
+node_modules/
+data/
+.env
+coverage/
+npm-debug.log*
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

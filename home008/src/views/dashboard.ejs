@@ -1,0 +1,81 @@
+<%- include('partials/header') %>
+<section class="page-heading">
+  <div><p class="eyebrow"><%= household.name %></p><h1>Today’s care</h1><p class="lead"><%= today %></p></div>
+  <div class="summary-count"><strong><%= doses.filter(d => d.event_type).length %>/<%= doses.length %></strong><span>doses logged</span></div>
+</section>
+
+<section aria-labelledby="medication-heading">
+  <div class="section-heading"><h2 id="medication-heading">Medication checklist</h2><span class="legend"><i class="dot missed-dot"></i> overdue</span></div>
+  <div class="dose-list">
+    <% if (!doses.length) { %><p class="empty">No scheduled medication today.</p><% } %>
+    <% doses.forEach(dose => { %>
+      <article class="dose-row <%= dose.missed ? 'is-missed' : '' %> <%= dose.event_type ? 'is-complete' : '' %>">
+        <time><%= dose.displayTime %></time>
+        <div class="dose-main">
+          <strong><%= dose.pet_name %> · <%= dose.medication_name %></strong>
+          <span><%= dose.dosage %><% if (dose.instructions) { %> · <%= dose.instructions %><% } %></span>
+          <% if (dose.event_count > 1) { %><span class="audit-flag"><%= dose.event_count %> events recorded</span><% } %>
+        </div>
+        <% if (dose.event_type) { %>
+          <span class="status <%= dose.event_type %>"><%= dose.event_type %></span>
+        <% } else if (user.role !== 'viewer') { %>
+          <form class="dose-actions" action="/doses" method="post">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="hidden" name="scheduledDoseId" value="<%= dose.id %>">
+            <input type="hidden" name="medicationId" value="<%= dose.medication_id %>">
+            <input type="hidden" name="idempotencyKey" data-idempotency>
+            <input type="hidden" name="occurredAt" data-now>
+            <button class="button primary compact" name="eventType" value="given">Mark given</button>
+            <button class="button quiet compact" name="eventType" value="skipped">Skip</button>
+          </form>
+        <% } %>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<% if (user.role !== 'viewer') { %>
+<section aria-labelledby="quick-log-heading">
+  <div class="section-heading"><h2 id="quick-log-heading">Quick log</h2></div>
+  <div class="quick-grid">
+    <details open><summary>Feeding</summary><form action="/logs/feedings" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="occurredAt" data-now>
+      <label>Pet<select name="petId" required><% pets.forEach(pet => { %><option value="<%= pet.id %>"><%= pet.name %></option><% }) %></select></label>
+      <label>Food<input name="food" maxlength="120" required></label><label>Amount<input name="amount" maxlength="80"></label>
+      <button class="button secondary">Log feeding</button>
+    </form></details>
+    <details><summary>Symptom</summary><form action="/logs/symptoms" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="occurredAt" data-now>
+      <label>Pet<select name="petId" required><% pets.forEach(pet => { %><option value="<%= pet.id %>"><%= pet.name %></option><% }) %></select></label>
+      <label>Symptom<input name="symptom" maxlength="120" required></label><label>Severity<select name="severity"><option value="1">1 — mild</option><option value="2">2</option><option value="3">3 — moderate</option><option value="4">4</option><option value="5">5 — severe</option></select></label>
+      <button class="button secondary">Log symptom</button>
+    </form></details>
+    <details><summary>Weight</summary><form action="/logs/weights" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="measuredAt" data-now>
+      <label>Pet<select name="petId" required><% pets.forEach(pet => { %><option value="<%= pet.id %>"><%= pet.name %></option><% }) %></select></label>
+      <label>Weight<input name="weight" type="number" min="0.01" step="0.01" required></label><label>Unit<select name="unit"><option>lb</option><option>kg</option></select></label>
+      <button class="button secondary">Log weight</button>
+    </form></details>
+    <details><summary>Note</summary><form action="/logs/notes" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Pet<select name="petId" required><% pets.forEach(pet => { %><option value="<%= pet.id %>"><%= pet.name %></option><% }) %></select></label>
+      <label>Note<textarea name="body" maxlength="2000" required></textarea></label>
+      <button class="button secondary">Add note</button>
+    </form></details>
+  </div>
+</section>
+<% } %>
+
+<div class="split-sections">
+  <section><div class="section-heading"><h2>Pets</h2></div><div class="pet-list">
+    <% pets.forEach(pet => { %><a class="pet-card" href="/pets/<%= pet.id %>"><span class="pet-avatar"><%= pet.name[0] %></span><span><strong><%= pet.name %></strong><small><%= pet.species %><% if (pet.breed) { %> · <%= pet.breed %><% } %></small></span><span aria-hidden="true">→</span></a><% }) %>
+  </div></section>
+  <section><div class="section-heading"><h2>Upcoming visits</h2></div>
+    <% if (!appointments.length) { %><p class="empty">No upcoming appointments.</p><% } %>
+    <% appointments.forEach(item => { %><div class="event-row"><time><%= new Date(item.starts_at).toLocaleDateString() %></time><span><strong><%= item.pet_name %> · <%= item.reason %></strong><small><%= item.clinic %></small></span></div><% }) %>
+  </section>
+</div>
+<section><div class="section-heading"><h2>Recent care</h2></div><div class="timeline">
+  <% recent.forEach(item => { %><div><time><%= new Date(item.at).toLocaleString() %></time><strong><%= item.pet_name %> · <%= item.type %></strong><span><%= item.detail %></span></div><% }) %>
+</div></section>
+<%- include('partials/footer') %>

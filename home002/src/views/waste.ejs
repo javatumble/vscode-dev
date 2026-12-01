@@ -1,0 +1,4 @@
+<%- include('partials/head') %>
+<header class="page-heading"><div><p class="eyebrow">Last 12 months</p><h1>Waste cost</h1><p>Discarded inventory at proportional purchase cost.</p></div></header>
+<section class="section-block wide"><div class="waste-bars"><% const max = Math.max(1, ...rows.map((row) => row.waste_cost_cents)); rows.forEach((row) => { %><div class="bar-row"><time datetime="<%= row.month %>"><%= new Date(`${row.month}-02`).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) %></time><div class="bar-track"><span style="width:<%= Math.max(1, row.waste_cost_cents / max * 100) %>%"></span></div><strong><%= formatMoney(row.waste_cost_cents) %></strong></div><% }) %></div></section>
+<%- include('partials/foot') %>

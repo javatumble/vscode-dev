@@ -1,0 +1,121 @@
+<%- include('partials/head') %>
+<main id="main">
+  <section class="board-heading">
+    <div>
+      <p class="eyebrow">Week of <%= weekStart %></p>
+      <h1>Everyone has a part.</h1>
+    </div>
+    <div class="week-controls no-print">
+      <form action="/board" method="get">
+        <label for="week">Open week</label>
+        <input id="week" name="week" type="date" value="<%= weekStart %>">
+        <button class="button" type="submit">Go</button>
+      </form>
+      <button class="button" type="button" data-print>Print</button>
+    </div>
+  </section>
+
+  <% if (message) { %><div class="alert" role="status"><%= message %></div><% } %>
+
+  <section class="member-strip" aria-label="Household workload">
+    <% members.forEach(member => { %>
+      <div class="member-stat">
+        <span class="avatar" aria-hidden="true"><%= member.display_name.slice(0, 1) %></span>
+        <span><strong><%= member.display_name %></strong><small><%= member.completed_points %> points · <%= streaks[member.id] %> streak</small></span>
+      </div>
+    <% }) %>
+  </section>
+
+  <% if (currentUser.role === 'adult') { %>
+    <section class="command-band no-print" aria-labelledby="rotation-title">
+      <div><h2 id="rotation-title">Rotation controls</h2><p>Generate once, then make any needed adjustments.</p></div>
+      <form action="/rotation/generate" method="post" data-confirm="Generate assignments for this week? Existing assignments stay unchanged.">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="weekStart" value="<%= weekStart %>">
+        <label>Seed<input name="seed" value="<%= weekStart %>" maxlength="80" required></label>
+        <button class="button button-accent" type="submit">Generate week</button>
+      </form>
+    </section>
+  <% } %>
+
+  <section class="week-grid" aria-label="Weekly assignments">
+    <% week.forEach(day => { const dayAssignments = assignments.filter(item => item.due_date === day.date); %>
+      <section class="day-column" aria-labelledby="day-<%= day.date %>">
+        <header><h2 id="day-<%= day.date %>"><%= day.name %></h2><time datetime="<%= day.date %>"><%= day.date.slice(5) %></time></header>
+        <% if (!dayAssignments.length) { %><p class="empty">Clear</p><% } %>
+        <% dayAssignments.forEach(item => { %>
+          <article class="assignment status-<%= item.status %>">
+            <div class="assignment-top">
+              <span class="points"><%= item.points %> pt</span>
+              <span class="status"><%= item.status %></span>
+            </div>
+            <h3><%= item.chore_name %></h3>
+            <p class="owner"><%= item.member_name %><% if (item.overridden) { %> <span title="Manually assigned">*</span><% } %></p>
+            <% if (item.skip_reason) { %><p class="reason">“<%= item.skip_reason %>”</p><% } %>
+            <% if (item.status === 'assigned' && (currentUser.role === 'adult' || item.user_id === currentUser.id)) { %>
+              <div class="actions no-print">
+                <form action="/assignments/<%= item.id %>/complete" method="post">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button class="button button-small button-done" type="submit">Complete</button>
+                </form>
+                <details>
+                  <summary>More</summary>
+                  <form class="inline-form" action="/assignments/<%= item.id %>/skip" method="post">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <label>Skip reason<input name="reason" required maxlength="200"></label>
+                    <button class="button button-small" type="submit">Skip</button>
+                  </form>
+                  <% if (currentUser.role === 'adult') { %>
+                    <form class="inline-form" action="/assignments/<%= item.id %>/override" method="post">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <label>Reassign<select name="memberId"><% members.forEach(member => { %><option value="<%= member.id %>" <%= item.user_id === member.id ? 'selected' : '' %>><%= member.display_name %></option><% }) %></select></label>
+                      <button class="button button-small" type="submit">Update</button>
+                    </form>
+                  <% } else { %>
+                    <form class="inline-form" action="/assignments/<%= item.id %>/swap" method="post">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <label>Swap with<select name="memberId" required><option value="">Choose</option><% members.filter(member => member.id !== currentUser.id).forEach(member => { %><option value="<%= member.id %>"><%= member.display_name %></option><% }) %></select></label>
+                      <button class="button button-small" type="submit">Request</button>
+                    </form>
+                  <% } %>
+                </details>
+              </div>
+            <% } %>
+          </article>
+        <% }) %>
+      </section>
+    <% }) %>
+  </section>
+
+  <% if (swaps.length) { %>
+    <section class="plain-section no-print" aria-labelledby="swaps-title">
+      <h2 id="swaps-title">Swap requests</h2>
+      <% swaps.forEach(swap => { %>
+        <div class="request-row"><p><strong><%= swap.requester_name %></strong> wants to swap <%= swap.chore_name %>.</p>
+          <form action="/swaps/<%= swap.id %>/respond" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-small button-done" name="response" value="accepted">Accept</button><button class="button button-small" name="response" value="declined">Decline</button></form>
+        </div>
+      <% }) %>
+    </section>
+  <% } %>
+
+  <% if (currentUser.role === 'adult') { %>
+    <section class="admin-grid no-print">
+      <section class="plain-section" aria-labelledby="chore-title">
+        <h2 id="chore-title">Add a chore</h2>
+        <form class="form-grid" action="/chores" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <label class="wide">Name<input name="name" required maxlength="80"></label>
+          <label>Points<input name="points" type="number" min="1" max="100" value="3" required></label>
+          <label>Minimum age<input name="minAge" type="number" min="0" max="120" value="0" required></label>
+          <label class="wide">Preferred day<select name="preferredDay"><option value="">Any day</option><% week.forEach(day => { %><option value="<%= day.name %>"><%= day.name %></option><% }) %></select></label>
+          <button class="button button-primary wide" type="submit">Add chore</button>
+        </form>
+      </section>
+      <section class="plain-section audit" aria-labelledby="audit-title">
+        <h2 id="audit-title">Recent activity</h2>
+        <ol><% auditRows.forEach(row => { %><li><span><%= row.action.replaceAll('.', ' ') %></span><small><%= row.actor_name || 'System' %> · <%= row.created_at %></small></li><% }) %></ol>
+      </section>
+    </section>
+  <% } %>
+</main>
+<%- include('partials/foot') %>

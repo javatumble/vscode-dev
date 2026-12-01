@@ -1,0 +1,20 @@
+<%- include('../partials/header') %>
+<div class="narrow-page"><p class="eyebrow">Inventory record</p><h1><%= title %></h1>
+<% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
+<form class="stack" method="post" action="<%= item.id ? `/items/${item.id}` : '/items' %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="form-grid">
+    <label class="full">Item name <input name="name" maxlength="200" value="<%= item.name || '' %>" required autofocus></label>
+    <label>Room <select name="room_id"><option value="">Unassigned</option><% rooms.forEach((room) => { %><option value="<%= room.id %>" <%= String(item.room_id || '') === String(room.id) ? 'selected' : '' %>><%= room.name %></option><% }) %></select></label>
+    <label>Category <select name="category_id"><option value="">Uncategorized</option><% categories.forEach((category) => { %><option value="<%= category.id %>" <%= String(item.category_id || '') === String(category.id) ? 'selected' : '' %>><%= category.name %></option><% }) %></select></label>
+    <label class="full">Description <textarea name="description" rows="3"><%= item.description || '' %></textarea></label>
+    <label>Serial number <input name="serial_number" maxlength="200" value="<%= item.serial_number || '' %>"></label>
+    <label>Purchase date <input name="purchase_date" type="date" value="<%= item.purchase_date || '' %>"></label>
+    <label>Purchase price <span class="money-input"><span>$</span><input name="purchase_price" inputmode="decimal" value="<%= item.purchase_price !== undefined ? item.purchase_price : (item.purchase_price_cents == null ? '' : (item.purchase_price_cents / 100).toFixed(2)) %>"></span></label>
+    <label>Replacement value <span class="money-input"><span>$</span><input name="replacement_value" inputmode="decimal" value="<%= item.replacement_value !== undefined ? item.replacement_value : (item.replacement_value_cents == null ? '' : (item.replacement_value_cents / 100).toFixed(2)) %>"></span></label>
+    <label>Warranty expires <input name="warranty_expires_on" type="date" value="<%= item.warranty_expires_on || '' %>"></label>
+    <label class="full">Private notes <textarea name="notes" rows="4"><%= item.notes || '' %></textarea></label>
+  </div>
+  <div class="actions"><button class="button primary" type="submit">Save item</button><a class="button quiet" href="<%= item.id ? `/items/${item.id}` : '/items' %>">Cancel</a></div>
+</form></div>
+<%- include('../partials/footer') %>

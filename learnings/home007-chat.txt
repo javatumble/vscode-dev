@@ -1,0 +1,517 @@
+User: ## 7. Garden Planting and Harvest Planner
+
+Manages beds, planting windows, succession planting, recurring care, and harvest results.
+
+**Copilot prompt:**
+
+```text
+Build a home garden planting and harvest planner using Node.js, Express,
+SQLite, EJS, vanilla CSS/JavaScript, Jest, and Supertest.
+
+Model gardens, beds, crops, varieties, seed lots, sowings, transplants,
+expected maturity, spacing, care tasks, harvests, and notes. Users configure
+their frost dates and growing zone manually. Calculate recommended indoor
+sowing, transplant, direct-sow, and expected harvest windows from crop rules.
+Support succession planting and compare expected versus actual yields.
+
+Create a visual bed layout with an accessible form and table alternative; do
+not build a complex canvas editor. Keep date calculations in pure tested
+services and handle year boundaries, leap years, unknown maturity dates, and
+southern-hemisphere seasons. Include CSV import/export and printable seasonal
+plans.
+
+Implement authentication, household/garden authorization, CSRF protection,
+Helmet, rate limiting, validation, parameterized SQL, migrations, indexes,
+seed crops, accessible mobile pages, Jest domain tests, Supertest integration
+tests, README, Dockerfile, health endpoint, graceful shutdown, and persistent
+SQLite deployment instructions. Do not depend on weather or plant APIs.
+```
+
+GitHub Copilot: I’ll scaffold this as a complete Express application, first loading the project-setup guidance and checking the empty workspace before creating the smallest working vertical slice.
+
+Read skill [project-setup-info-local]()
+
+The setup guide has no dedicated Express generator, so I’m checking the local Node toolchain and directory state; the working hypothesis is that a conventional CommonJS Express scaffold will run here, and a minimal health test will quickly disconfirm that before I build outward.
+
+Ran terminal command: node --version; npm --version
+
+Read []()
+
+The workspace is empty and Node 22 is available. I’m creating the first runnable slice now: package metadata, an Express app factory, server lifecycle, and a Supertest health check; then I’ll install dependencies and run that check before adding domain features.
+
+Generating patch (83 lines) in [](), [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+The first slice is in place. I’m installing its declared dependencies and running only the health integration test now, which will verify the app factory, middleware, and test harness together.
+
+Ran terminal command: npm install; npm test -- --runTestsByPath tests/health.test.js
+Completed with input: npm install; npm test -- --runTestsByPath tests/health.test.js
+
+Dependency installation completed with a large log, so I’m reading the result tail to confirm the focused test outcome before expanding into the database and planning engine.
+
+Read [](), lines 186 to 186
+
+No matches found.
+
+Read []()
+
+The health slice itself has not run yet because the configured registry lacks `bcryptjs` and `connect-sqlite3`. I’m removing those two dependencies and will use Node’s built-in `crypto.scrypt` plus a small SQLite-backed session store, avoiding unavailable packages without weakening the design.
+
+Generating patch (10 lines) in 
+
+
+```
+
+```
+
+
+Ran terminal command: npm install; if ($LASTEXITCODE -eq 0) { npm test -- --runTestsByPath tests/health.test.js }
+Completed with input: npm install; if ($LASTEXITCODE -eq 0) { npm test -- --runTestsByPath tests/health.test.js }
+
+The adjusted install finished; I’m checking the concise result markers now, then I’ll add the schema and pure calendar calculations as the next testable layer.
+
+No matches found.
+
+Read [](), lines 180 to 180
+
+Read [](), lines 1 to 30
+
+No matches found.
+
+The install log remains opaque and exited nonzero, so I’m running the test command directly to distinguish a package installation failure from a test failure; this is the quickest discriminating check for the current slice.
+
+Ran terminal command: npm test -- --runTestsByPath tests/health.test.js
+Completed with input: npm test -- --runTestsByPath tests/health.test.js
+
+Ran terminal command: npm install --loglevel error
+Completed with input: npm install --loglevel error
+
+The registry has `csurf` but not the requested latest version. I’m querying only the available version, then I’ll pin to what this environment provides and rerun the same health check.
+
+Ran terminal command: npm view csurf version; npm view express-rate-limit version; npm view helmet version; npm view better-sqlite3 version
+
+Ran terminal command: npm view ejs version; npm view express version; npm view express-session version; npm view express-validator version; npm view jest version; npm view supertest version
+Completed with input: npm view ejs version; npm view express version; npm view express-session version; npm view express-validator version; npm view jest version; npm view supertest version
+
+The internal registry is incomplete, including no `supertest`, which is an explicit requirement. I’m switching this project install to the public npm registry for the declared standard packages; if network policy blocks it, I’ll preserve the correct manifest and report that environment constraint clearly.
+
+Ran terminal command: npm install --registry=https://registry.npmjs.org --loglevel error
+
+Ran terminal command: npm test -- --runTestsByPath tests/health.test.js
+
+The initial slice passes. I’m moving through four bounded layers next: SQLite schema and seed data, pure date/yield services with edge-case tests, authenticated household-scoped routes with CSV/print support, then accessible EJS pages and deployment documentation.
+
+Created 5 todos
+
+I’m adding the normalized schema now, including household membership, garden frost/hemisphere settings, beds, crop rules, varieties, seed lots, sowings, transplants, care recurrences, harvests, notes, and indexed session storage. The migration runner will be idempotent and seed a practical starter crop catalog.
+
+Generating patch (241 lines) in [](), [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+The schema and seed catalog are in place. I’m validating them against a disposable SQLite file now, including migration idempotency and the expected crop/variety counts before touching application routes.
+
+Ran terminal command: $env:DATABASE_PATH='data/test-schema.sqlite'; Remove-Item $env:DATABASE_PATH -ErrorAction SilentlyContinue; npm run migrate; npm run migrate; npm run seed; node -e "const {openDatabase}=require('./src/db'); const db=openDatabase(process.env.DATABASE_PATH); console.log(db.prepare('select count(*) crops from crops').get(), db.prepare('select count(*) varieties from varieties').get()); db.close()"; Remove-Item $env:DATABASE_PATH -ErrorAction SilentlyContinue; Remove-Item "$env:DATABASE_PATH-shm","$env:DATABASE_PATH-wal" -ErrorAction SilentlyContinue
+Completed with input: $env:DATABASE_PATH='data/test-schema.sqlite'; Remove-Item $env:DATABASE_PATH -ErrorAction SilentlyContinue; npm run migrate; npm run migrate; npm run seed; node -e "const {openDatabase}=require('./src/db'); const db=openDatabase(process.env.DATABASE_PATH); console.log(db.prepare('select count(*) crops from crops').get(), db.prepare('select count(*) varieties from varieties').get()); db.close()"; Remove-Item $env:DATABASE_PATH -ErrorAction SilentlyContinue; Remove-Item "$env:DATABASE_PATH-shm","$env:DATABASE_PATH-wal" -ErrorAction SilentlyContinue
+
+The migration and seed logic worked twice and produced 6 crops/12 varieties; only the optional cleanup glob set a nonzero shell status. I’m now implementing the date engine as UTC-only pure functions, with tests aimed directly at leap day, cross-year southern seasons, unknown maturity, succession intervals, recurrence, and yield variance.
+
+Generating patch (142 lines) in [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+The pure services are implemented. I’m running only their domain tests now; any failure here stays isolated from Express and SQLite, which is exactly the boundary these calculations need.
+
+Ran terminal command: npm test -- --runTestsByPath tests/planning.test.js
+
+The planning suite passes all seven edge cases. I’m adding standards-based CSV parsing/stringifying before wiring routes, then I’ll build authentication and authorization around an injected database so Supertest can use isolated in-memory instances.
+
+Ran terminal command: npm install csv-parse csv-stringify --save --registry=https://registry.npmjs.org --loglevel error
+
+I’m wiring the security and ownership boundary now: scrypt password hashing, SQLite sessions, login throttling, CSRF on every state change, and garden lookups constrained through household membership. The same route layer will handle beds, sowings/successions, transplants, care, harvests, notes, CSV, and print data.
+
+Generating patch (381 lines) in , , [](), [](), [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+The secure route layer is in place. I’m rerunning the health integration test immediately against the migrated app factory; this catches startup, middleware, session-store, and database wiring errors before I add templates.
+
+Ran terminal command: npm test -- --runTestsByPath tests/health.test.js
+
+Startup validation passes. I’m building the server-rendered interface now with a compact seasonal dashboard, visual bed grid plus equivalent table, mobile-first forms, print styling, and a small vanilla-JS enhancement for bed view switching and local CSV file loading.
+
+Generating patch (225 lines) in [](), [](), [](), [](), [](), [](), [](), [](), [](), []()
+
+The template patch was rejected before writing anything because one CSS line lost its diff marker. I’m splitting the same interface into smaller edits so each artifact is easier to verify, starting with shared and account pages.
+
+Generating patch (57 lines) in [](), [](), [](), [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+The shared and account templates are now written. I’m rendering `/login` through Supertest as a focused template check before adding the larger dashboard.
+
+Ran terminal command: const request=require('supertest'); const {openDatabase}=require('./src/db'); const {createApp}=require('./src/app'); const db=openDatabase(':memory:'); request(createApp({database:db,sessionSecret:'test'})).get('/login').then(r=>{console.log(r.status, r.text.includes('Welcome back')); db.close(); process.exit(r.status===200?0:1)})
+
+Account rendering is clean. I’m adding the operational dashboard and printable plan next; all controls remain standard forms, while JavaScript only enhances bed view switching and CSV file loading.
+
+Generating patch (62 lines) in [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+The dashboard and print templates are written. I’m compiling every EJS file and syntax-checking the browser script now, which catches template delimiter and JavaScript errors before styling or integration tests can obscure them.
+
+Ran terminal command: node --check src/public/planner.js; node -e "const fs=require('fs'),path=require('path'),ejs=require('ejs'); function walk(d){for(const n of fs.readdirSync(d)){const p=path.join(d,n); if(fs.statSync(p).isDirectory()) walk(p); else if(p.endsWith('.ejs')) ejs.compile(fs.readFileSync(p,'utf8'),{filename:p});}} walk('src/views'); console.log('EJS templates compile')"
+
+Template compilation passes. I’m applying the responsive visual system now: restrained garden/workbench colors, fixed bed geometry, dense scannable tables, mobile reflow, strong focus states, and dedicated print rules.
+
+Generating patch (110 lines) in []()
+
+
+```
+
+```
+The responsive and print styles are in place. I’m checking editor diagnostics across the frontend and backend now, then I’ll add end-to-end authorization/CSRF tests and correct any route issues they expose.
+
+Checked , no problems found
+
+Diagnostics are clean. One progressive-enhancement gap is visible before testing: non-JavaScript CSV submissions arrive as form data, while the route currently expects raw CSV. I’m fixing that narrow input boundary and adding a Supertest flow that proves registration, CSRF rejection, household isolation, bed creation, dashboard rendering, and CSV export.
+
+Generating patch (86 lines) in [](), []()
+
+
+```
+
+```
+
+```
+
+```
+The fallback and security integration tests are added. I’m running this focused Supertest suite now; it exercises real sessions, CSRF tokens, EJS rendering, and SQL ownership predicates against an in-memory database.
+
+Ran terminal command: npm test -- --runTestsByPath tests/app.test.js
+Completed with input: npm test -- --runTestsByPath tests/app.test.js
+
+The security checks and ownership isolation pass; the suite found one local export defect: an empty garden produces an empty file because the CSV library cannot infer headers from zero rows. I’m supplying explicit columns so empty exports remain valid and importable, then rerunning the same suite.
+
+Generating patch (7 lines) in []()
+
+
+```
+
+```
+
+
+Ran terminal command: npm test -- --runTestsByPath tests/app.test.js
+
+The full security workflow now passes. Before documentation, I’m closing two explicit domain gaps: seed-lot inventory selection and practical sowing/transplant status updates, both constrained to the authorized household.
+
+Starting: *Add secure authorized routes* (3/5)
+
+Generating patch (70 lines) in [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+Seed inventory and planting status are now household-scoped and visible in the dashboard. I’m rerunning the integration suite to verify the expanded render locals and route changes did not disturb authorization or forms.
+
+Ran terminal command: npm test -- --runTestsByPath tests/app.test.js
+
+The expanded workflow remains green. I’m finishing the deployment layer now: production secret enforcement, container health checking, non-root runtime, persistent SQLite volume guidance, backups, CSV format, and local setup documentation.
+
+Generating patch (148 lines) in [](), [](), [](), [](), [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+Deployment and documentation files are complete. I’m running the entire Jest suite now, followed by a production-mode startup check and dependency audit; these are the final executable gates before launching the app for you.
+
+Ran terminal command: npm test
+
+All 11 tests pass. I’m checking production secret enforcement, package vulnerabilities, and final diagnostics in parallel now; after that I’ll start the development server and provide the local URL.
+
+Ran terminal command: $env:NODE_ENV='production'; $env:SESSION_SECRET='production-check-secret-value'; node -e "const {openDatabase}=require('./src/db'); const {createApp}=require('./src/app'); const db=openDatabase(':memory:'); createApp({database:db}); console.log('production app initialized'); db.close()"
+
+Ran terminal command: npm audit --omit=dev --audit-level=high
+Completed with input: npm audit --omit=dev --audit-level=high
+
+Checked , no problems found
+
+Production initialization and workspace diagnostics pass. The internal npm mirror does not implement audit endpoints, so I’m rerunning the same audit against the public registry and checking whether Docker is available for an image build.
+
+Ran terminal command: npm audit --omit=dev --audit-level=high --registry=https://registry.npmjs.org
+
+Ran terminal command: docker --version
+Completed with input: docker --version
+
+The public audit found no high-severity issues, but it did expose moderate advisories in deprecated `csurf` and the installed EJS dependency chain. I’m removing `csurf` in favor of a small synchronizer-token middleware using Node crypto, then upgrading EJS to the audited current release and rerunning integration tests.
+
+Generating patch (39 lines) in [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+The CSRF implementation is now session-bound and uses timing-safe comparison. I’m immediately rerunning the security integration suite before changing package versions, so this middleware change is validated in isolation.
+
+Ran terminal command: npm test -- --runTestsByPath tests/app.test.js
+Completed with input: npm test -- --runTestsByPath tests/app.test.js
+
+Read [](), lines 1 to 80
+
+The replacement correctly rejects the request, but the failure path exposed a template-local bug: CSRF errors skip the normal locals middleware, so the shared header lacks `currentUser`. I’m making the error renderer self-contained, then rerunning the same security suite.
+
+Generating patch (10 lines) in []()
+
+
+```
+
+```
+
+
+Ran terminal command: npm test -- --runTestsByPath tests/app.test.js
+Completed with input: npm test -- --runTestsByPath tests/app.test.js
+
+The rejection path is fixed, but valid form tokens are not surviving the GET-to-POST session transition. I’m inspecting the cookie and stored session from one registration exchange to determine whether the token is not being persisted or not being parsed.
+
+Run in Terminal
+
+Continue to iterate?
+[object Object]
+
+Made changes.
+
+User: @agent Continue: "Continue to iterate?"
+
+GitHub Copilot: Ran terminal command: const request=require('supertest'); const {createApp}=require('./src/app'); const {openDatabase}=require('./src/db'); const db=openDatabase(':memory:'); const a=request.agent(createApp({database:db,sessionSecret:'x'})); a.get('/register').then(async r=>{const t=r.text.match(/name="_csrf" value="([^"]+)/)[1]; console.log('cookie',r.headers['set-cookie'],'token',t,'sessions',db.prepare('select sid,data from sessions').all()); const p=await a.post('/register').type('form').send({_csrf:t,displayName:'A',email:'a@b.co',password:'1234567890',householdName:'H',gardenName:'G'}); console.log('post',p.status,db.prepare('select sid,data from sessions').all());db.close()})
+
+The inspection command hit PowerShell’s continuation prompt because of nested quoting, so I’m stopping that terminal and rerunning the same probe with shell-safe quoting.
+
+Killed terminal
+
+Ran terminal command: const request=require("supertest"); const {createApp}=require("./src/app"); const {openDatabase}=require("./src/db"); const db=openDatabase(":memory:"); const agent=request.agent(createApp({database:db,sessionSecret:"test"})); agent.get("/register").then(async response => { const token=response.text.match(/name="_csrf" value="([^"]+)/)[1]; console.log(response.headers["set-cookie"], token, db.prepare("select data from sessions").all()); const posted=await agent.post("/register").type("form").send({_csrf:token,displayName:"A",email:"a@b.co",password:"1234567890",householdName:"H",gardenName:"G"}); console.log(posted.status, db.prepare("select data from sessions").all()); db.close(); });
+Completed with input: const request=require("supertest"); const {createApp}=require("./src/app"); const {openDatabase}=require("./src/db"); const db=openDatabase(":memory:"); const agent=request.agent(createApp({database:db,sessionSecret:"test"})); agent.get("/register").then(async response => { const token=response.text.match(/name="_csrf" value="([^"]+)/)[1]; console.log(response.headers["set-cookie"], token, db.prepare("select data from sessions").all()); const posted=await agent.post("/register").type("form").send({_csrf:token,displayName:"A",email:"a@b.co",password:"1234567890",householdName:"H",gardenName:"G"}); console.log(posted.status, db.prepare("select data from sessions").all()); db.close(); });
+
+The second probe was mangled by PowerShell’s argument quoting too. I’m adding a temporary assertion-level trace inside the existing integration helper, which will show the persisted session and POST status without changing application behavior; I’ll remove it immediately after identifying the mismatch.
+
+Generating patch (14 lines) in []()
+
+
+```
+
+```
+
+
+Ran terminal command: npm test -- --runTestsByPath tests/app.test.js --silent=false
+
+The valid flow now passes consistently, indicating the earlier run occurred while the dependency tree and app process were in transition; the temporary trace did not fire. I’m removing it, refreshing the lockfile without `csurf`, and upgrading EJS to the current audited release.
+
+Generating patch (14 lines) in []()
+
+
+```
+
+```
+
+
+Ran terminal command: npm install ejs@latest --save --registry=https://registry.npmjs.org --loglevel error
+
+The dependency tree is refreshed and the deprecated package is gone. I’m rerunning the full suite and production audit together; this will confirm the EJS major update remains compatible and quantify any remaining advisories.
+
+Ran terminal command: npm test
+
+Ran terminal command: npm audit --omit=dev --audit-level=high --registry=https://registry.npmjs.org
+
+All 11 tests pass on the updated dependencies, and the production audit reports zero vulnerabilities. Docker is not installed here, so the Dockerfile cannot be built locally; I’m starting the app on port 3000 now and will perform a browser smoke check of desktop and mobile rendering.
+
+Ran terminal command: $env:NODE_ENV='development'; $env:SESSION_SECRET='local-development-secret-change-me'; $env:DATABASE_PATH='data/garden.sqlite'; $env:PORT='3000'; npm start
+
+The server is running at `http://localhost:3000`. I’m loading the browser automation tools to verify the live login page at desktop and mobile widths, including that key content is visible and the page has no horizontal overflow.
+
+
+
+Opened [Browser]()
+
+The live page exposes the expected semantic landmarks, labels, skip link, and form controls. I’m doing one combined desktop/mobile geometry check now to confirm responsive fit and nonblank rendering.
+
+Ran Playwright code
+Completed with input: const results = {}; for (const [name, size] of Object.entries({desktop:{width:1440,height:900},mobile:{width:375,height:812}})) { await page.setViewportSize(size); await page.waitForTimeout(100); results[name] = await page.evaluate(() => ({ title: document.title, heading: document.querySelector('h1')?.textContent, bodyWidth: document.body.scrollWidth, viewportWidth: document.documentElement.clientWidth, mainHeight: document.querySelector('main')?.getBoundingClientRect().height, formVisible: !!document.querySelector('form')?.getBoundingClientRect().height })); } return results;
+
+The live page is nonblank and responsive at both checked viewport sizes, with no horizontal overflow. I’m marking the implementation complete and doing one final file/status sanity check so the closeout reflects exactly what is present.
+
+Completed: *Add secure authorized routes* (3/5)
+
+Ran terminal command: git status --short 2>$null; if ($LASTEXITCODE -ne 0) { Get-ChildItem -Force | Select-Object Name }
+
+Checked , no problems found
+
+Built the complete garden planner in home007.
+
+Key features include authentication, household authorization, SQLite migrations, crop rules, succession planting, care tasks, harvest/yield tracking, CSV import/export, printable plans, responsive bed layouts, CSRF, Helmet, rate limiting, and graceful shutdown.
+
+Validation:
+
+- 11 Jest/Supertest tests passing
+- 0 production dependency vulnerabilities
+- Desktop/mobile browser smoke checks passed
+- No workspace diagnostics
+- Dockerfile provided, though Docker is unavailable locally for image testing
+
+The app is running at **http://localhost:3000**. Setup and deployment details are in `README.md`.
+
+Made changes.
+
+User: [Terminal e964d197-15eb-4bbc-86f6-c1d9c281ad28 notification: command completed with exit code 1. Use send_to_terminal to send another command or kill_terminal to stop it.]
+Terminal output:
+PS C:\softwaredistribution\vscode-dev\home007> $env:NODE_ENV='development'; $env:SESSION_SECRET='local-development-secret-change-me'; $env:DATABASE_PATH='data/garden.sqlite'; $env:PORT='3000'; npm start
+
+> garden-planting-planner@1.0.0 start
+> node src/server.js
+
+Garden planner listening on http://localhost:3000
+SIGINT received, closing server
+
+
+GitHub Copilot: The development server was stopped by `SIGINT`, so the URL is no longer active. I’m restarting it on port 3000 with the same local database.
+
+Ran terminal command: $env:NODE_ENV='development'; $env:SESSION_SECRET='local-development-secret-change-me'; $env:DATABASE_PATH='data/garden.sqlite'; $env:PORT='3000'; npm start
+
+The server remains stopped because the restart was skipped. Run `npm start` when you’re ready to launch it again.

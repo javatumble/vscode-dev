@@ -1,0 +1,41 @@
+<%- include('partials/head') %>
+<section class="page-heading meter-heading">
+  <div><a class="back" href="/dashboard">← Meter overview</a><p class="eyebrow"><%= meter.utility %> · <%= meter.unit %></p><h1><%= meter.name %></h1></div>
+  <button class="button primary" type="button" data-dialog-open="new-reading">Record reading</button>
+</section>
+
+<section class="summary-band" aria-label="Summary">
+  <div><span>Recorded readings</span><strong><%= readings.length %></strong></div>
+  <div><span>Estimated total cost</span><strong><%= meter.currency %> <%= cost.toFixed(2) %></strong></div>
+  <div><span>Current signals</span><strong><%= anomalies.length %></strong></div>
+</section>
+
+<section class="report-layout">
+  <div class="report-main">
+    <div class="section-row"><div><h2>Usage history</h2><p>Usage between readings is distributed evenly over elapsed time.</p></div><div class="segmented"><a class="<%= period === 'daily' ? 'active' : '' %>" href="?period=daily">Daily</a><a class="<%= period === 'monthly' ? 'active' : '' %>" href="?period=monthly">Monthly</a></div></div>
+    <% if (usage.length) { %>
+      <div class="chart-wrap"><canvas id="usage-chart" aria-hidden="true"></canvas></div>
+      <div class="table-wrap">
+        <table id="usage-data"><caption>Usage by <%= period === 'daily' ? 'day' : 'month' %></caption><thead><tr><th scope="col">Period</th><th scope="col">Usage (<%= meter.unit %>)</th></tr></thead><tbody>
+          <% usage.forEach((row) => { %><tr><th scope="row"><%= row.periodStart %></th><td data-value="<%= row.usage %>"><%= row.usage.toFixed(2) %></td></tr><% }) %>
+        </tbody></table>
+      </div>
+    <% } else { %><div class="empty-state compact"><p>Two readings are needed to calculate usage.</p></div><% } %>
+  </div>
+  <aside class="signals" aria-labelledby="signals-title">
+    <h2 id="signals-title">Signals</h2>
+    <% if (anomalies.length) { anomalies.forEach((anomaly) => { %>
+      <article class="signal"><span><%= anomaly.type %></span><strong><%= anomaly.periodStart %></strong><p><%= anomaly.explanation %></p></article>
+    <% }) } else { %><p class="muted">No rules are currently triggered.</p><% } %>
+  </aside>
+</section>
+
+<section class="operations">
+  <details open><summary>Reading ledger</summary><div class="detail-body"><div class="actions"><a class="button quiet" href="/meters/<%= meter.id %>/export.csv">Export CSV</a><button class="button quiet" type="button" data-dialog-open="import-readings">Import CSV</button></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Value</th><th>Event</th><th>Note</th></tr></thead><tbody><% readings.forEach((row) => { %><tr><td><%= new Date(row.recorded_at).toLocaleString() %></td><td><%= row.value %> <%= meter.unit %></td><td><%= row.event_type %></td><td><%= row.note || '—' %></td></tr><% }) %></tbody></table></div></div></details>
+  <details><summary>Tariffs</summary><div class="detail-body split"><form class="stack" action="/meters/<%= meter.id %>/tariffs" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Rate per <%= meter.unit %><input type="number" name="rate" min="0" step="any" required></label><label>Effective from<input type="datetime-local" name="effectiveAt" required></label><button class="button primary" type="submit">Add tariff</button></form><div class="table-wrap"><table><thead><tr><th>Effective</th><th>Rate</th></tr></thead><tbody><% tariffs.forEach((row) => { %><tr><td><%= new Date(row.effective_at).toLocaleString() %></td><td><%= meter.currency %> <%= row.rate %></td></tr><% }) %></tbody></table></div></div></details>
+  <details><summary>Detection rules</summary><div class="detail-body"><form class="rule-grid" action="/meters/<%= meter.id %>/rules" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Baseline days<input type="number" name="baselineDays" min="3" max="365" value="<%= rule.baseline_days %>" required></label><label>Spike multiplier<input type="number" name="spikeMultiplier" min="1" step="0.1" value="<%= rule.spike_multiplier %>" required></label><label>Minimum daily use<input type="number" name="minimumUsage" min="0" step="any" value="<%= rule.minimum_usage %>" required></label><label>Leak duration (days)<input type="number" name="leakDays" min="2" max="30" value="<%= rule.leak_days %>" required></label><button class="button primary" type="submit">Save rules</button></form></div></details>
+</section>
+
+<dialog id="new-reading"><form class="stack" action="/meters/<%= meter.id %>/readings" method="post"><div class="dialog-heading"><h2>Record reading</h2><button class="icon-button" type="button" data-dialog-close aria-label="Close">×</button></div><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Cumulative value (<%= meter.unit %>)<input type="number" name="value" min="0" step="any" required autofocus></label><label>Recorded at<input type="datetime-local" name="recordedAt" required></label><label>Meter event<select name="eventType"><option value="normal">Normal reading</option><option value="rollover">Display rolled over</option><option value="replacement">Meter replaced</option></select></label><label>Note <span class="optional">optional</span><input name="note" maxlength="500"></label><button class="button primary" type="submit">Record reading</button></form></dialog>
+<dialog id="import-readings"><form class="stack" action="/meters/<%= meter.id %>/import" method="post"><div class="dialog-heading"><h2>Import readings</h2><button class="icon-button" type="button" data-dialog-close aria-label="Close">×</button></div><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>CSV data<textarea name="csv" rows="10" required placeholder="recorded_at,value,event_type,note"></textarea><small>Required columns: recorded_at and value. Event type defaults to normal.</small></label><button class="button primary" type="submit">Import CSV</button></form></dialog>
+<%- include('partials/foot') %>

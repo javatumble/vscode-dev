@@ -1,0 +1,84 @@
+I’ll distill the transcript into one self-contained Agent Mode prompt, preserving the actual product requirements while front-loading the constraints that caused repeated dependency, migration, cache, and responsive-layout corrections.
+
+```text
+Work autonomously in #folder:home004 and deliver a complete, runnable Utility Meter and Leak Monitor. If files already exist, inspect and preserve valid work; otherwise scaffold the project.
+
+Stack:
+- Node.js, Express, SQLite, EJS, vanilla CSS/JavaScript
+- Jest and Supertest
+- CommonJS
+- Use the public npm registry if the configured mirror lacks required packages
+- Use Node.js `crypto.scrypt` for passwords; do not add bcrypt
+
+Functional requirements:
+- Authentication and strict household data isolation
+- Configure electricity, gas, and water meters
+- Record timestamped cumulative readings
+- Reject decreasing readings unless marked as rollover or meter replacement
+- Handle irregular intervals, missing data, rollover, replacement, tariff changes, and household timezone/DST boundaries
+- Enter tariff periods and calculate daily/monthly usage and estimated costs
+- Detect configurable leaks and spikes using transparent recent-baseline rules, never ML
+- CSV import/export; imports must be validated and transactional
+- Render lightweight canvas charts with accessible server-rendered table fallbacks
+
+Architecture:
+- Keep aggregation, interval allocation, tariffs, and anomaly detection in pure, testable services
+- Use parameterized SQL, migrations, transactions, foreign keys, ownership predicates, and useful indexes
+- Store sessions in SQLite
+- Add CSRF protection, Helmet, rate limiting, validation, secure cookies, and production `trust proxy`
+- Production must fail closed when `SESSION_SECRET` is absent or insecure
+- Avoid timers that leave Jest handles open
+- Provide `/health`, graceful shutdown, seed data, Dockerfile, and persistent SQLite backup/restore guidance
+- No background workers or paid utility APIs
+
+Create or complete this structure:
+- package.json
+- src/app.js
+- src/server.js
+- src/db/database.js
+- src/db/migrate.js
+- src/db/seed.js
+- src/security/passwords.js
+- src/security/session-store.js
+- src/services/usage.js
+- src/services/costs.js
+- src/services/anomalies.js
+- src/views/partials/head.ejs
+- src/views/partials/foot.ejs
+- src/views/auth.ejs
+- src/views/dashboard.ejs
+- src/views/meter.ejs
+- src/views/error.ejs
+- src/public/app.js
+- src/public/styles.css
+- tests/usage.test.js
+- tests/monitoring.test.js
+- tests/app.test.js
+- .env.example
+- .gitignore
+- .dockerignore
+- Dockerfile
+- README.md
+
+Implementation safeguards:
+- Export migration functions before any direct-execution CLI branch to avoid CommonJS cycles.
+- Tests crossing midnight must use timestamps that actually cross midnight in the selected timezone.
+- Mobile grid/flex children must use `min-width: 0`; tables must scroll only inside their wrappers.
+- Keep account actions such as “Sign out” from wrapping.
+- Use versioned static asset URLs or equivalent cache busting so CSS/JS updates are observable.
+- Ensure stable chart dimensions and no page-level horizontal overflow at 390px and 1280px.
+
+Validation sequence:
+1. Install dependencies.
+2. Run focused service tests.
+3. Run Supertest authentication, CSRF, ownership-isolation, and CSV tests.
+4. Run the full Jest suite without `--forceExit`.
+5. Run migration and seed commands independently.
+6. Start the app and verify the seeded login and meter workflow.
+7. Browser-check desktop and mobile overflow, chart pixels, accessible labels, and table fallbacks.
+
+Use seed credentials:
+`demo@example.com` / `DemoPassword123!`
+
+Do not stop at a plan. Implement, repair failures locally, rerun the relevant check after each repair, and finish with the preview URL, credentials, modified-file summary, and exact verification results.
+```

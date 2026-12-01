@@ -1,0 +1,11 @@
+<%- include('partials/header') %>
+<section class="auth-panel wide" aria-labelledby="register-title">
+  <p class="eyebrow">Start with your seasons</p><h1 id="register-title">Set up your garden</h1>
+  <% if (error) { %><p class="alert" role="alert"><%= error %></p><% } %>
+  <form method="post" action="/register" class="form-grid">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Your name <input name="displayName" autocomplete="name" required></label><label>Email <input type="email" name="email" autocomplete="email" required></label><label>Password <input type="password" name="password" minlength="10" autocomplete="new-password" required></label><label>Household name <input name="householdName" required></label><label>Garden name <input name="gardenName" required></label><label>Growing zone <input name="zone" placeholder="Example: 7a"></label><label>Hemisphere <select name="hemisphere"><option value="north">Northern</option><option value="south">Southern</option></select></label><label>Average last frost <input type="date" name="lastFrost"></label><label>Average first frost <input type="date" name="firstFrost"></label><button class="button full-row" type="submit">Create account</button>
+  </form>
+  <p>Already registered? <a href="/login">Sign in</a>.</p>
+</section>
+<%- include('partials/footer') %>

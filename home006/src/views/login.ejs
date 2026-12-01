@@ -1,0 +1,15 @@
+<%- include('partials/head') %>
+<section class="auth-panel" aria-labelledby="page-title">
+  <p class="eyebrow">Household Ledger</p>
+  <h1 id="page-title">Know what is due before it lands.</h1>
+  <p class="muted">Shared bills, balances, and a clear 90-day outlook.</p>
+  <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+  <form method="post" action="/login" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Email<input name="email" type="email" autocomplete="email" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="button primary" type="submit">Sign in</button>
+  </form>
+  <p>New here? <a href="/register">Create a household</a></p>
+</section>
+<%- include('partials/foot') %>

@@ -1,0 +1,80 @@
+<%- include('partials/header') %>
+<a class="back-link" href="/">← All projects</a>
+<section class="project-heading">
+  <div><div class="heading-meta"><span class="status status-<%= project.status %>"><%= prettyStatus(project.status) %></span><span><%= project.role %> access</span></div><h1><%= project.name %></h1><p><%= project.description %></p></div>
+  <div class="heading-actions"><a class="button" href="/projects/<%= project.id %>/export.csv">Export CSV</a><a class="button" href="/projects/<%= project.id %>/report">Print report</a></div>
+</section>
+<% if (notice) { %><div class="alert alert-success" role="status"><%= notice %></div><% } %>
+
+<div class="tab-list" role="tablist" aria-label="Project sections">
+  <% ['Overview','Tasks','Purchases','Contractors','Decisions','Changes','Notes'].forEach((name, index) => { const key = name.toLowerCase(); %>
+    <button role="tab" id="tab-<%= key %>" aria-controls="panel-<%= key %>" aria-selected="<%= index === 0 %>" tabindex="<%= index === 0 ? 0 : -1 %>" data-tab="<%= key %>"><%= name %></button>
+  <% }) %>
+</div>
+
+<section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-panel="overview">
+  <div class="metric-grid">
+    <div class="metric"><span>Revised budget</span><strong><%= formatMoney(totals.revised_budget_minor) %></strong><small>Base <%= formatMoney(totals.base_budget_minor) %></small></div>
+    <div class="metric"><span>Committed estimate</span><strong><%= formatMoney(totals.task_estimates_minor) %></strong><small>Across <%= tasks.length %> tasks</small></div>
+    <div class="metric"><span>Actual spend</span><strong><%= formatMoney(totals.actual_minor) %></strong><small>Labor and purchases</small></div>
+    <div class="metric <%= totals.variance_minor < 0 ? 'metric-danger' : '' %>"><span>Remaining variance</span><strong><%= formatMoney(totals.variance_minor) %></strong><small><%= totals.variance_minor >= 0 ? 'Available' : 'Over budget' %></small></div>
+  </div>
+  <div class="overview-grid">
+    <section class="panel"><h2>Schedule</h2><dl class="detail-list"><div><dt>Start</dt><dd><%= formatDate(project.start_date) %></dd></div><div><dt>Target</dt><dd><%= formatDate(project.target_date) %></dd></div><div><dt>Overdue</dt><dd><%= tasks.filter((t) => t.due_date && t.due_date < new Date().toISOString().slice(0, 10) && t.status !== 'done').length %> tasks</dd></div></dl></section>
+    <section class="panel"><h2>Project status</h2><% if (project.role !== 'viewer') { %><form method="post" action="/projects/<%= project.id %>/status"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Status<select name="status"><% ['planning','active','on_hold','completed'].forEach((status) => { %><option value="<%= status %>" <%= status === project.status ? 'selected' : '' %>><%= prettyStatus(status) %></option><% }) %></select></label><button class="button" type="submit">Update status</button></form><% } else { %><p><%= prettyStatus(project.status) %></p><% } %></section>
+  </div>
+</section>
+
+<section id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks" data-panel="tasks" hidden>
+  <div class="section-heading"><h2>Task board</h2><% if (project.role !== 'viewer') { %><button class="button button-primary" type="button" data-dialog-open="new-task">+ Task</button><% } %></div>
+  <div class="kanban">
+    <% ['backlog','ready','in_progress','blocked','done'].forEach((status) => { const columnTasks = tasks.filter((task) => task.status === status); %>
+      <section class="kanban-column"><header><h3><%= prettyStatus(status) %></h3><span><%= columnTasks.length %></span></header>
+        <% columnTasks.forEach((task) => { const overdue = task.due_date && task.due_date < new Date().toISOString().slice(0, 10) && task.status !== 'done'; %>
+          <article class="task-card <%= overdue ? 'task-overdue' : '' %>"><span class="task-phase"><%= task.phase_name || 'Unphased' %></span><h4><%= task.title %></h4><p><%= task.assignee || 'Unassigned' %></p><div class="task-meta"><span><%= formatMoney(task.estimate_minor) %></span><span><%= task.due_date ? formatDate(task.due_date) : 'No due date' %></span></div>
+            <% if (project.role !== 'viewer') { %><form class="task-move" method="post" action="/projects/<%= project.id %>/tasks/<%= task.id %>/status"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label class="sr-only" for="move-<%= task.id %>">Move <%= task.title %></label><select id="move-<%= task.id %>" name="status"><% ['backlog','ready','in_progress','blocked','done'].forEach((option) => { %><option value="<%= option %>" <%= option === status ? 'selected' : '' %>><%= prettyStatus(option) %></option><% }) %></select><button class="icon-button" type="submit" aria-label="Move <%= task.title %>">→</button></form><% } %>
+          </article>
+        <% }) %>
+      </section>
+    <% }) %>
+  </div>
+  <% if (project.role !== 'viewer' && tasks.length > 1) { %><details class="panel compact-form"><summary>Add dependency</summary><form method="post" action="/projects/<%= project.id %>/dependencies"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="form-row"><label>Task<select name="taskId"><% tasks.forEach((task) => { %><option value="<%= task.id %>"><%= task.title %></option><% }) %></select></label><label>Depends on<select name="dependsOnTaskId"><% tasks.forEach((task) => { %><option value="<%= task.id %>"><%= task.title %></option><% }) %></select></label></div><button class="button" type="submit">Add dependency</button></form></details><% } %>
+</section>
+
+<section id="panel-purchases" role="tabpanel" aria-labelledby="tab-purchases" data-panel="purchases" hidden>
+  <div class="section-heading"><h2>Purchases</h2><% if (project.role !== 'viewer') { %><button class="button button-primary" type="button" data-dialog-open="new-purchase">+ Purchase</button><% } %></div>
+  <div class="table-wrap"><table><thead><tr><th>Item</th><th>Vendor</th><th>Status</th><th>Date</th><th class="number">Amount</th></tr></thead><tbody><% purchases.forEach((purchase) => { %><tr><td><strong><%= purchase.item %></strong></td><td><%= purchase.vendor || '—' %></td><td><span class="status"><%= prettyStatus(purchase.status) %></span></td><td><%= formatDate(purchase.purchased_on) %></td><td class="number"><%= formatMoney(purchase.amount_minor) %></td></tr><% }) %></tbody></table></div>
+</section>
+
+<section id="panel-contractors" role="tabpanel" aria-labelledby="tab-contractors" data-panel="contractors" hidden>
+  <div class="section-heading"><h2>Contractors & quotes</h2><% if (project.role !== 'viewer') { %><div><button class="button" type="button" data-dialog-open="new-contractor">+ Contractor</button> <button class="button button-primary" type="button" data-dialog-open="new-contact">+ Contact</button></div><% } %></div>
+  <div class="contractor-grid"><% contractors.forEach((contractor) => { %><article class="contractor"><span class="eyebrow"><%= contractor.trade || 'Contractor' %></span><h3><%= contractor.name %></h3><a href="mailto:<%= contractor.email %>"><%= contractor.email || 'No email' %></a><span><%= contractor.phone || 'No phone' %></span></article><% }) %></div>
+  <div class="two-column"><section class="panel"><h3>Contact history</h3><ol class="timeline"><% contacts.forEach((contact) => { %><li><div><strong><%= contact.contractor_name %></strong><span><%= formatDate(contact.contacted_at) %> · <%= contact.method %></span></div><p><%= contact.summary %></p></li><% }) %></ol></section><section class="panel"><h3>Quotes</h3><% quotes.forEach((quote) => { %><div class="list-row"><div><strong><%= quote.contractor_name %></strong><p><%= quote.description %></p></div><div class="number"><strong><%= formatMoney(quote.amount_minor) %></strong><span><%= quote.status %></span></div></div><% }) %><% if (project.role !== 'viewer' && contractors.length) { %><button class="button" type="button" data-dialog-open="new-quote">+ Quote</button><% } %></section></div>
+</section>
+
+<section id="panel-decisions" role="tabpanel" aria-labelledby="tab-decisions" data-panel="decisions" hidden>
+  <div class="section-heading"><h2>Decision log</h2><% if (project.role !== 'viewer') { %><button class="button button-primary" type="button" data-dialog-open="new-decision">+ Decision</button><% } %></div>
+  <div class="record-list"><% decisions.forEach((decision) => { %><article><time><%= formatDate(decision.decided_on) %></time><div><h3><%= decision.title %></h3><strong><%= decision.outcome %></strong><p><%= decision.rationale %></p></div></article><% }) %></div>
+</section>
+
+<section id="panel-changes" role="tabpanel" aria-labelledby="tab-changes" data-panel="changes" hidden>
+  <div class="section-heading"><h2>Change orders</h2><% if (project.role !== 'viewer') { %><button class="button button-primary" type="button" data-dialog-open="new-change">+ Change order</button><% } %></div>
+  <div class="record-list"><% changeOrders.forEach((order) => { %><article><div class="change-amount <%= order.budget_delta_minor < 0 ? 'positive-text' : '' %>"><%= order.budget_delta_minor >= 0 ? '+' : '' %><%= formatMoney(order.budget_delta_minor) %></div><div><div class="row-between"><h3><%= order.title %></h3><span class="status"><%= prettyStatus(order.status) %></span></div><p><%= order.scope_change %></p><% if (project.role === 'owner' && order.status === 'proposed') { %><form method="post" action="/projects/<%= project.id %>/change-orders/<%= order.id %>/approve"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button" type="submit">Approve change</button></form><% } %></div></article><% }) %></div>
+</section>
+
+<section id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" data-panel="notes" hidden>
+  <div class="section-heading"><h2>Project notes</h2></div>
+  <% if (project.role !== 'viewer') { %><form class="panel note-form" method="post" action="/projects/<%= project.id %>/notes"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>New note<textarea name="body" maxlength="3000" required></textarea></label><button class="button button-primary" type="submit">Add note</button></form><% } %>
+  <div class="notes-grid"><% notes.forEach((note) => { %><article><p><%= note.body %></p><time><%= new Date(note.created_at + 'Z').toLocaleString() %></time></article><% }) %></div>
+</section>
+
+<% if (project.role !== 'viewer') { %>
+<dialog id="new-task"><form method="post" action="/projects/<%= project.id %>/tasks"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="dialog-heading"><h2>New task</h2><button class="icon-button" type="button" data-dialog-close aria-label="Close">×</button></div><label>Title<input name="title" maxlength="160" required></label><label>Description<textarea name="description" maxlength="1000"></textarea></label><div class="form-row"><label>Phase<select name="phaseId"><option value="">Unphased</option><% phases.forEach((phase) => { %><option value="<%= phase.id %>"><%= phase.name %></option><% }) %></select></label><label>Assignee<input name="assignee" maxlength="120"></label></div><div class="form-row"><label>Estimate<input name="estimate" inputmode="decimal" placeholder="0.00" required></label><label>Due date<input type="date" name="dueDate"></label></div><button class="button button-primary" type="submit">Add task</button></form></dialog>
+<dialog id="new-purchase"><form method="post" action="/projects/<%= project.id %>/purchases"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="dialog-heading"><h2>New purchase</h2><button class="icon-button" type="button" data-dialog-close aria-label="Close">×</button></div><label>Item<input name="item" maxlength="160" required></label><label>Vendor<input name="vendor" maxlength="120"></label><div class="form-row"><label>Amount<input name="amount" inputmode="decimal" required></label><label>Status<select name="status"><option>planned</option><option>ordered</option><option>received</option><option>returned</option></select></label></div><label>Purchase date<input type="date" name="purchasedOn"></label><button class="button button-primary" type="submit">Add purchase</button></form></dialog>
+<dialog id="new-contractor"><form method="post" action="/projects/<%= project.id %>/contractors"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="dialog-heading"><h2>New contractor</h2><button class="icon-button" type="button" data-dialog-close aria-label="Close">×</button></div><label>Name<input name="name" maxlength="120" required></label><label>Trade<input name="trade" maxlength="120"></label><div class="form-row"><label>Email<input type="email" name="email"></label><label>Phone<input type="tel" name="phone"></label></div><button class="button button-primary" type="submit">Add contractor</button></form></dialog>
+<dialog id="new-contact"><form method="post" action="/projects/<%= project.id %>/contacts"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="dialog-heading"><h2>Record contact</h2><button class="icon-button" type="button" data-dialog-close aria-label="Close">×</button></div><label>Contractor<select name="contractorId" required><% contractors.forEach((contractor) => { %><option value="<%= contractor.id %>"><%= contractor.name %></option><% }) %></select></label><div class="form-row"><label>Date<input type="date" name="contactedAt" required></label><label>Method<select name="method"><option>email</option><option>phone</option><option>text</option><option>meeting</option></select></label></div><label>Summary<textarea name="summary" maxlength="1000" required></textarea></label><button class="button button-primary" type="submit">Record contact</button></form></dialog>
+<dialog id="new-quote"><form method="post" action="/projects/<%= project.id %>/quotes"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="dialog-heading"><h2>New quote</h2><button class="icon-button" type="button" data-dialog-close aria-label="Close">×</button></div><label>Contractor<select name="contractorId"><% contractors.forEach((contractor) => { %><option value="<%= contractor.id %>"><%= contractor.name %></option><% }) %></select></label><label>Description<textarea name="description" required></textarea></label><div class="form-row"><label>Amount<input name="amount" inputmode="decimal" required></label><label>Status<select name="status"><option>pending</option><option>accepted</option><option>declined</option></select></label></div><label>Quote date<input type="date" name="quotedOn"></label><button class="button button-primary" type="submit">Add quote</button></form></dialog>
+<dialog id="new-decision"><form method="post" action="/projects/<%= project.id %>/decisions"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="dialog-heading"><h2>Log decision</h2><button class="icon-button" type="button" data-dialog-close aria-label="Close">×</button></div><label>Decision<input name="title" maxlength="160" required></label><label>Outcome<textarea name="outcome" required></textarea></label><label>Rationale<textarea name="rationale"></textarea></label><label>Date<input type="date" name="decidedOn" required></label><button class="button button-primary" type="submit">Log decision</button></form></dialog>
+<dialog id="new-change"><form method="post" action="/projects/<%= project.id %>/change-orders"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="dialog-heading"><h2>Propose change order</h2><button class="icon-button" type="button" data-dialog-close aria-label="Close">×</button></div><label>Title<input name="title" maxlength="160" required></label><label>Scope change<textarea name="scopeChange" maxlength="1500" required></textarea></label><label>Budget change<input name="budgetDelta" inputmode="decimal" placeholder="Use - for a credit" required></label><button class="button button-primary" type="submit">Propose change</button></form></dialog>
+<% } %>
+<%- include('partials/footer') %>

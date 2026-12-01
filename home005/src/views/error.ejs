@@ -1,0 +1,10 @@
+<%- include('partials/header') %>
+<section class="error-page">
+  <p class="eyebrow">Hearth Vault</p>
+  <h1><%= title %></h1>
+  <p><%= message %></p>
+  <a class="button primary" href="<%= user ? '/' : '/login' %>"
+    >Return to safety</a
+  >
+</section>
+<%- include('partials/footer') %>

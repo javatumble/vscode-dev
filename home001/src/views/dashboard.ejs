@@ -1,0 +1,31 @@
+<%- include('partials/header') %>
+<div class="page-heading dashboard-heading">
+  <div><p class="eyebrow">Work queue</p><h1>Maintenance schedule</h1><p>Overdue work first, upcoming work close behind.</p></div>
+  <a class="button" href="/export/tasks.csv?search=<%= encodeURIComponent(search) %>">Export CSV</a>
+</div>
+<form class="filter-bar" method="get">
+  <div class="segmented" aria-label="Due status">
+    <% [['all', 'All'], ['overdue', 'Overdue'], ['upcoming', 'Next 30 days']].forEach(([value, label]) => { %>
+      <label><input type="radio" name="status" value="<%= value %>"<%= status === value ? ' checked' : '' %>><span><%= label %></span></label>
+    <% }) %>
+  </div>
+  <label class="search-field"><span class="visually-hidden">Search tasks</span><input type="search" name="search" value="<%= search %>" placeholder="Search task or asset"><button class="button" type="submit">Search</button></label>
+</form>
+<section aria-labelledby="tasks-heading">
+  <h2 id="tasks-heading" class="visually-hidden">Scheduled tasks</h2>
+  <% if (!tasks.length) { %>
+    <div class="empty-state"><h2>No tasks in this view</h2><p>Add a home and asset, then assign its first recurring task.</p></div>
+  <% } else { %>
+    <div class="table-wrap"><table><thead><tr><th>Task</th><th>Home / asset</th><th>Due</th><th>Recurrence</th><th>Estimate</th><th><span class="visually-hidden">Action</span></th></tr></thead><tbody>
+      <% tasks.forEach((task) => { const overdue = task.next_due_on < today; %>
+        <tr><td><strong><%= task.title %></strong><% if (overdue) { %><span class="status overdue">Overdue</span><% } %></td><td><%= task.home_name %><small><%= task.asset_name %></small></td><td><time datetime="<%= task.next_due_on %>"><%= task.next_due_on %></time></td><td>Every <%= task.recurrence_value %> <%= task.recurrence_unit %></td><td><%= formatMoney(task.estimated_cost_cents) %></td><td><a href="/tasks/<%= task.id %>">Open</a></td></tr>
+      <% }) %>
+    </tbody></table></div>
+    <nav class="pagination" aria-label="Task pages">
+      <% if (page > 1) { %><a class="button" href="?status=<%= status %>&search=<%= encodeURIComponent(search) %>&page=<%= page - 1 %>">&larr; Previous</a><% } %>
+      <span>Page <%= page %></span>
+      <% if (hasNext) { %><a class="button" href="?status=<%= status %>&search=<%= encodeURIComponent(search) %>&page=<%= page + 1 %>">Next &rarr;</a><% } %>
+    </nav>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

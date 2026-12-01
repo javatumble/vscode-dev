@@ -1,0 +1,329 @@
+Stack:
+- Node.js, Express, SQLite, EJS, vanilla CSS/JavaScript
+- Jest and Supertest
+- CommonJS
+- Use the public npm registry if the configured mirror lacks required packages
+- Use Node.js `crypto.scrypt` for passwords; do not add bcrypt
+
+
+
+I am building a suite of home management websites as a way to master the tech stack (HTML/CSS/JS/Node.js, Express, SQLite, Jest,etc). The architecture should be lightweight, fast, and extremely cost-effective for cloud deplyment using free or low-cost tiers on platforms. I need ten highly practical, specialized home management app ideas tailored to my tech stack. I need github copilot prompts to build each of these ten app ideas.
+=====
+
+Below is a shared architecture and ten copy-ready prompts for GitHub Copilot Agent mode. Each project is deliberately narrow enough to finish, but rich enough to practice the full stack.
+
+## Shared Architecture
+
+Use this baseline for every app:
+
+- Node.js LTS, Express, SQLite, and vanilla HTML/CSS/JavaScript
+- Server-rendered pages with EJS for fast initial loads
+- Progressive enhancement with small client-side JavaScript modules
+- SQLite migrations, foreign keys, indexes, and parameterized queries
+- Cookie-based sessions, CSRF protection, Helmet, rate limiting, and bcrypt
+- Jest and Supertest for unit and integration tests
+- Accessible responsive UI without a large CSS framework
+- Dockerfile, health endpoint, environment validation, and graceful shutdown
+- One Node process and one persistent SQLite volume
+- No Redis, queues, microservices, SPA framework, or paid external API by default
+- CSV/JSON export and import where appropriate
+
+SQLite requires persistent storage. Prefer a small container host with a mounted volume or a low-cost VPS. Avoid ephemeral serverless filesystems unless the database is moved to a compatible hosted service. Platform pricing changes frequently, so verify current limits before deployment.
+
+## 1. Home Maintenance Scheduler
+
+Tracks appliances, building systems, recurring maintenance, service history, warranties, and future costs.
+
+**Copilot prompt:**
+
+```text
+Build a production-ready home maintenance scheduler using Node.js, Express,
+SQLite, EJS, vanilla CSS, vanilla JavaScript, Jest, and Supertest.
+
+Users must be able to create a home, add assets such as HVAC units, roofs,
+filters, appliances, and smoke detectors, and assign recurring maintenance
+tasks. Support recurrence by days, months, or years; last-completed dates;
+automatically calculated next-due dates; overdue and upcoming dashboards;
+completion history; notes; estimated costs; service providers; warranties;
+and document metadata. Do not implement binary file uploads initially.
+
+Use a layered structure with routes, controllers, services, repositories,
+validation, database migrations, and tests. Store dates as ISO-8601 values.
+Calculate recurrence in a testable domain service and cover month-end and
+leap-year cases. Add indexes for due-date and asset queries.
+
+Include authentication, authorization by home membership, CSRF protection,
+Helmet, secure cookies, rate limiting, accessible forms, pagination, search,
+CSV export, seed data, README, Dockerfile, health endpoint, environment
+validation, graceful shutdown, and deployment instructions for a single
+container with a persistent SQLite volume. Keep dependencies minimal and do
+not use an ORM, frontend framework, Redis, or external scheduler.
+```
+
+## 2. Pantry Expiry and Food-Waste Tracker
+
+Tracks pantry inventory, expiration dates, shopping priorities, consumption, and waste.
+
+**Copilot prompt:**
+
+```text
+Build a pantry expiry and food-waste tracker with Node.js, Express, SQLite,
+EJS, vanilla CSS/JavaScript, Jest, and Supertest.
+
+Model storage locations, food products, inventory batches, quantities, units,
+purchase dates, best-before dates, use-by dates, prices, and inventory events.
+Users must be able to consume, discard, adjust, or restock an item while
+preserving an immutable event history. Provide expiring-soon, expired,
+low-stock, shopping-list, and monthly waste-cost views. Use first-expiring,
+first-out ordering when suggesting which batch to consume.
+
+Support manual entry and CSV import; do not require a barcode API. Include a
+unit-aware design without pretending incompatible units can be converted.
+Use SQLite transactions when updating stock and recording events. Prevent
+negative quantities and test concurrent-looking repeated submissions through
+idempotency or transaction rules.
+
+Implement authentication, household isolation, validation, CSRF protection,
+Helmet, rate limiting, pagination, filters, accessible responsive pages, CSV
+and JSON export, migrations, indexes, seed data, README, Dockerfile, health
+endpoint, graceful shutdown, and deployment guidance for persistent SQLite.
+Use repository and service layers, parameterized SQL, and minimal dependencies.
+```
+
+## 3. Household Chore Rotation Board
+
+Creates fair chore rotations based on availability, age, workload, and completion history.
+
+**Copilot prompt:**
+
+```text
+Build a household chore rotation board using Node.js, Express, SQLite, EJS,
+vanilla CSS/JavaScript, Jest, and Supertest.
+
+A household contains members, chores, recurrence rules, difficulty points,
+eligibility constraints, preferred days, and assignments. Generate a weekly
+rotation that balances points across eligible members while avoiding the same
+person receiving the same chore repeatedly. Allow manual overrides, swaps,
+completion, skips with reasons, streaks, and an audit history.
+
+Implement the assignment algorithm as a deterministic pure service that
+accepts a seed so its results are reproducible. Document the fairness rules
+and test empty households, ineligible members, uneven workloads, and ties.
+Do not use AI or an optimization service.
+
+Provide role-based permissions for adults and members, household isolation,
+CSRF protection, validation, Helmet, secure sessions, rate limiting,
+accessible drag-free controls, printable weekly views, migrations, indexes,
+seed data, Jest unit tests for scheduling, Supertest integration tests,
+README, Dockerfile, health endpoint, and persistent-volume deployment
+instructions. Keep the interface fast and usable on a shared phone or tablet.
+```
+
+## 4. Utility Meter and Leak Monitor
+
+Records manual meter readings and detects unusual electricity, gas, or water consumption.
+
+**Copilot prompt:**
+
+```text
+Build a manual utility meter and anomaly-monitoring application using Node.js,
+Express, SQLite, EJS, vanilla CSS/JavaScript, Jest, and Supertest.
+
+Users can configure electricity, gas, and water meters; record timestamped
+cumulative readings; enter tariff periods; and view daily or monthly usage
+and estimated costs. Validate that cumulative readings do not decrease unless
+a meter replacement or rollover is recorded. Detect possible leaks or usage
+spikes using transparent configurable rules based on recent baselines rather
+than machine learning.
+
+Render charts with lightweight client-side JavaScript and accessible tabular
+fallbacks. Implement aggregation and anomaly detection in testable services.
+Handle irregular reading intervals, missing data, rollover, replacement,
+timezone boundaries, and tariff changes. Add CSV import/export.
+
+Include authentication, household isolation, parameterized SQL, migrations,
+transactions, useful indexes, validation, CSRF protection, Helmet, rate
+limiting, accessible responsive pages, seed data, README, Dockerfile, health
+endpoint, graceful shutdown, and persistent SQLite deployment guidance.
+Avoid background workers and paid utility APIs.
+```
+
+## 5. Home Inventory and Insurance Evidence Vault
+
+Catalogs valuable possessions, purchase evidence, serial numbers, and insurance-ready reports.
+
+**Copilot prompt:**
+
+```text
+Build a privacy-focused home inventory and insurance evidence vault using
+Node.js, Express, SQLite, EJS, vanilla CSS/JavaScript, Jest, and Supertest.
+
+Users can organize rooms, items, categories, serial numbers, purchase dates,
+purchase prices, replacement values, warranty dates, notes, and evidence
+attachments. Store attachment metadata in SQLite and files in a configurable
+local data directory. Generate printable room and whole-home insurance reports,
+totals by category, warranty-expiry views, and CSV/JSON exports.
+
+Secure uploads with randomized server filenames, MIME and extension
+allowlists, size limits, path traversal prevention, authorization checks, and
+download response headers. Never expose the upload directory statically.
+Explain that local files require a persistent volume and design a storage
+adapter interface so S3-compatible storage can be added later without being
+required now.
+
+Include authentication, household roles, CSRF protection, Helmet, rate
+limiting, audit events, migrations, transactions, indexes, accessible forms,
+search, pagination, seed data without real documents, Jest service tests,
+Supertest authorization/upload tests, README, Dockerfile, health endpoint,
+backup guidance, and persistent-volume deployment instructions.
+```
+
+## 6. Household Budget and Bill Calendar
+
+Focuses on predictable household bills, cash-flow forecasting, and shared expense allocation.
+
+**Copilot prompt:**
+
+```text
+Build a household bill calendar and cash-flow forecaster using Node.js,
+Express, SQLite, EJS, vanilla CSS/JavaScript, Jest, and Supertest.
+
+Track recurring bills, variable bills, income events, due dates, autopay
+status, payment history, categories, household members, and configurable
+expense splits. Show a calendar, upcoming obligations, overdue bills, monthly
+totals, member balances, and a rolling 90-day forecast. This is not a banking
+integration: all entries are manual or imported from CSV.
+
+Represent money as integer minor units, never floating-point values. Build a
+testable recurrence engine supporting monthly dates, last-day-of-month rules,
+weekly schedules, and one-time exceptions. Use transactions when recording a
+payment and updating balances. Preserve an audit trail rather than silently
+rewriting payment history.
+
+Add authentication, household isolation, CSRF protection, Helmet, secure
+sessions, rate limiting, validation, accessible responsive views, printable
+reports, CSV export, migrations, indexes, seed data, Jest tests for money and
+recurrence logic, Supertest route tests, README, Dockerfile, health endpoint,
+graceful shutdown, and low-cost persistent SQLite deployment guidance.
+```
+
+## 7. Garden Planting and Harvest Planner
+
+Manages beds, planting windows, succession planting, recurring care, and harvest results.
+
+**Copilot prompt:**
+
+```text
+Build a home garden planting and harvest planner using Node.js, Express,
+SQLite, EJS, vanilla CSS/JavaScript, Jest, and Supertest.
+
+Model gardens, beds, crops, varieties, seed lots, sowings, transplants,
+expected maturity, spacing, care tasks, harvests, and notes. Users configure
+their frost dates and growing zone manually. Calculate recommended indoor
+sowing, transplant, direct-sow, and expected harvest windows from crop rules.
+Support succession planting and compare expected versus actual yields.
+
+Create a visual bed layout with an accessible form and table alternative; do
+not build a complex canvas editor. Keep date calculations in pure tested
+services and handle year boundaries, leap years, unknown maturity dates, and
+southern-hemisphere seasons. Include CSV import/export and printable seasonal
+plans.
+
+Implement authentication, household/garden authorization, CSRF protection,
+Helmet, rate limiting, validation, parameterized SQL, migrations, indexes,
+seed crops, accessible mobile pages, Jest domain tests, Supertest integration
+tests, README, Dockerfile, health endpoint, graceful shutdown, and persistent
+SQLite deployment instructions. Do not depend on weather or plant APIs.
+```
+
+## 8. Pet Care and Medication Log
+
+Coordinates feeding, medication, symptoms, appointments, weight, and caregivers.
+
+**Copilot prompt:**
+
+```text
+Build a pet care and medication log using Node.js, Express, SQLite, EJS,
+vanilla CSS/JavaScript, Jest, and Supertest.
+
+Track pets, caregivers, medications, dosage instructions, schedules, dose
+events, feeding, symptoms, weight, vaccinations, veterinary appointments, and
+notes. Provide today's care checklist, missed-dose indicators, medication
+history, weight trends, and a printable summary for a veterinarian. Clearly
+state in the UI and README that the application is a record-keeping tool, not
+medical advice.
+
+Model scheduled doses separately from administration events so skipped,
+late, duplicate, and as-needed doses remain auditable. Use transactions and
+idempotency protection when recording a dose. Put schedule generation in a
+pure service and test daylight-saving transitions, changed prescriptions,
+end dates, and multiple daily doses. Do not send SMS or email initially;
+provide an in-app reminder dashboard.
+
+Include household permissions, CSRF protection, Helmet, secure sessions, rate
+limiting, validation, accessible responsive controls, migrations, indexes,
+CSV export, seed data, Jest and Supertest coverage, README, Dockerfile, health
+endpoint, graceful shutdown, backups, and persistent SQLite deployment notes.
+```
+
+## 9. Home Project and Renovation Tracker
+
+Controls renovation scope, tasks, purchases, contractors, decisions, and budget changes.
+
+**Copilot prompt:**
+
+```text
+Build a home renovation and DIY project tracker using Node.js, Express,
+SQLite, EJS, vanilla CSS/JavaScript, Jest.
+
+A project contains phases, tasks, dependencies, estimates, actual costs,
+purchases, contractors, quotes, decisions, change orders, and notes. Provide
+kanban-style status views with accessible button controls, budget summaries,
+variance reports, overdue tasks, contractor contact history, and a decision
+log. Support CSV exports and printable project reports.
+
+Store all money as integer minor units. Detect dependency cycles before saving
+task relationships. Recalculate project totals from source records rather
+than storing fragile duplicated totals. Use transactions for approved change
+orders that alter both scope and budget. Test cycle detection, permissions,
+money calculations, and project status rules.
+
+Add authentication, household/project authorization, CSRF protection, Helmet,
+rate limiting, validation, migrations, indexes, search, pagination, seed data,
+Jest service tests, README, health
+endpoint, graceful shutdown, and low-cost deployment instructions for one
+Node container and a persistent SQLite volume. Avoid realtime infrastructure.
+```
+
+## 10. Emergency Readiness and Home Continuity Planner
+
+Maintains emergency supplies, household procedures, contacts, drills, and printable offline plans.
+
+**Copilot prompt:**
+
+```text
+Build a household emergency readiness and continuity planner using Node.js,
+Express, SQLite, EJS, vanilla CSS/JavaScript, Jest.
+
+Track household members, emergency contacts, meeting locations, evacuation
+checklists, utility shutoff instructions, supply kits, item quantities,
+expiration dates, document references, pet needs, accessibility needs, and
+practice drills. Provide readiness summaries by scenario, expiring-supply
+alerts, drill history, and clean printable offline plans.
+
+Sensitive fields must be explicitly marked and excluded from ordinary exports
+unless the user confirms inclusion. Do not store government identifiers,
+passwords, or full financial credentials. Add a threat-model section to the
+README. Use secure authentication, authorization, CSRF protection, Helmet,
+rate limiting, audit events, safe session cookies, and configurable data
+retention.
+
+Implement household isolation, validation, migrations, indexes, accessible
+responsive forms, search, CSV/JSON export, print styles, seed data using
+fictional information, Jest service tests, Dockerfile, health endpoint, graceful shutdown, backup/restore
+instructions, and deployment guidance for persistent SQLite. The system must
+remain useful without third-party APIs or internet connectivity after pages
+are printed.
+```
+
+Build them in roughly this order for progressive learning: maintenance scheduler, pantry tracker, chore board, bill calendar, garden planner, project tracker, utility monitor, pet log, inventory vault, then emergency planner. The last three introduce increasingly sensitive data and stronger security concerns.

@@ -1,0 +1,18 @@
+<%- include('partials/header') %>
+<section class="page-heading pet-heading"><div><a class="back" href="/">← Today</a><p class="eyebrow"><%= pet.species %><% if (pet.breed) { %> · <%= pet.breed %><% } %></p><h1><%= pet.name %></h1><p class="lead"><%= pet.allergies || 'No allergies recorded' %></p></div>
+  <div class="action-group"><a class="button quiet" href="/export/<%= pet.id %>.csv">Download CSV</a><a class="button primary" href="/summary/<%= pet.id %>">Vet summary</a></div></section>
+<div class="metrics-strip"><div><span>Born</span><strong><%= pet.birth_date || 'Unknown' %></strong></div><div><span>Veterinary contact</span><strong><%= pet.veterinary_contact || 'Not recorded' %></strong></div><div><span>Current medicines</span><strong><%= medications.length %></strong></div></div>
+
+<div class="split-sections">
+  <section><div class="section-heading"><h2>Weight trend</h2></div><div class="chart-wrap"><canvas id="weight-chart" data-values="<%= weights.map(w => w.weight).join(',') %>" aria-label="Weight trend chart" role="img"></canvas></div><div class="chart-labels"><% weights.slice(-5).forEach(w => { %><span><%= w.weight %> <%= w.unit %></span><% }) %></div></section>
+  <section><div class="section-heading"><h2>Medications</h2></div><% medications.forEach(med => { %><div class="medication"><strong><%= med.name %> · <%= med.dosage %></strong><span><%= med.instructions || 'No instructions recorded' %></span><small><%= med.as_needed ? 'As needed' : 'Scheduled' %><% if (med.prescribed_by) { %> · <%= med.prescribed_by %><% } %></small></div><% }) %></section>
+</div>
+<section><div class="section-heading"><h2>Medication history</h2></div><div class="table-scroll"><table><thead><tr><th>Time</th><th>Medication</th><th>Event</th><th>Caregiver</th><th>Note</th></tr></thead><tbody>
+  <% history.forEach(item => { %><tr><td><%= new Date(item.occurred_at).toLocaleString() %></td><td><%= item.medication_name %> · <%= item.dosage %></td><td><span class="status <%= item.event_type %>"><%= item.event_type %></span></td><td><%= item.caregiver_name %></td><td><%= item.note || '—' %></td></tr><% }) %>
+  <% if (!history.length) { %><tr><td colspan="5">No medication events recorded.</td></tr><% } %>
+</tbody></table></div></section>
+<div class="split-sections"><section><div class="section-heading"><h2>Symptoms</h2></div><div class="timeline"><% symptoms.forEach(item => { %><div><time><%= new Date(item.occurred_at).toLocaleString() %></time><strong><%= item.symptom %> · severity <%= item.severity %>/5</strong><span><%= item.note || '' %></span></div><% }) %><% if (!symptoms.length) { %><p class="empty">No symptoms recorded.</p><% } %></div></section>
+<section><div class="section-heading"><h2>Vaccinations</h2></div><% vaccinations.forEach(item => { %><div class="event-row"><time><%= item.administered_on %></time><span><strong><%= item.name %></strong><small>Next due: <%= item.due_on || 'not recorded' %></small></span></div><% }) %></section></div>
+<div class="split-sections"><section><div class="section-heading"><h2>Appointments</h2></div><% appointments.forEach(item => { %><div class="event-row"><time><%= new Date(item.starts_at).toLocaleString() %></time><span><strong><%= item.reason %></strong><small><%= item.clinic %> · <%= item.status %></small></span></div><% }) %></section>
+<section><div class="section-heading"><h2>Notes</h2></div><div class="timeline"><% notes.forEach(item => { %><div><time><%= new Date(item.created_at).toLocaleString() %> · <%= item.caregiver_name %></time><span><%= item.body %></span></div><% }) %></div></section></div>
+<%- include('partials/footer') %>

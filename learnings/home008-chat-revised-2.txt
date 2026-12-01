@@ -1,0 +1,149 @@
+Build a production-quality pet care and medication record application named PawLog.
+
+Use:
+- Node.js 22+
+- CommonJS
+- Express 5
+- better-sqlite3
+- EJS
+- vanilla CSS and JavaScript
+- Jest and Supertest
+- No frontend framework
+- No SMS, email, or external medical APIs
+
+Before editing:
+1. Inspect the workspace and existing files.
+2. Check Node and npm versions.
+3. Check npm registry availability once.
+4. Create one package.json using only packages available from the configured registry.
+5. Do not repeatedly probe package versions.
+6. If Supertest cannot be installed, stop and report that blocker before substituting native HTTP tests.
+
+Work in these phases and validate each phase before continuing.
+
+Phase 1: Foundation
+- Create package.json, .gitignore, README, and directory structure.
+- Add scripts for start, dev, test, migrate, seed, and backup.
+- Use environment variables for PORT, DATABASE_PATH, SESSION_SECRET, and NODE_ENV.
+- Do not commit credentials, databases, logs, or uploaded files.
+
+Phase 2: Database
+Create migrations with foreign keys, indexes, and timestamps for:
+- households
+- users and household memberships
+- pets
+- caregivers
+- medications
+- prescriptions
+- scheduled doses
+- dose administration events
+- feeding records
+- symptoms
+- weight records
+- vaccinations
+- veterinary appointments
+- notes
+- sessions
+
+Important invariants:
+- Scheduled doses and administration events must be separate tables.
+- Administration events must be append-only.
+- Duplicate request retries must be idempotent.
+- Dose recording must use a transaction.
+- Prescription changes must preserve historical records.
+- Scheduled doses must have a uniqueness constraint.
+- All household-owned queries must enforce household isolation.
+
+Phase 3: Core services
+Implement and unit-test:
+- A pure schedule-generation service.
+- Multiple daily doses.
+- As-needed doses.
+- Prescription start and end dates.
+- Replaced prescriptions.
+- Daylight-saving transitions using an explicit IANA timezone.
+- Idempotent dose recording.
+- Missed, late, completed, skipped, and duplicate dose states.
+
+Use deterministic clock/time injection in tests. Do not depend on the machine’s local timezone.
+
+Phase 4: HTTP application
+Implement:
+- Login and logout.
+- Secure, persistent sessions stored in SQLite.
+- Role checks for owner, caregiver, and viewer.
+- CSRF protection with session-bound tokens and constant-time comparison.
+- Helmet.
+- Rate limiting.
+- Zod or equivalent request validation.
+- Health endpoint that does not require authentication.
+- Graceful shutdown.
+- Household-scoped authorization on every read and write.
+
+Return correct status codes:
+- 401 for unauthenticated requests.
+- 403 for authorization or CSRF failures.
+- 404 for missing household-owned resources.
+- 422 for validation failures.
+
+Phase 5: UI
+Create accessible responsive EJS pages for:
+- Login.
+- Today’s care checklist.
+- Missed-dose indicators.
+- Medication history.
+- Pet and caregiver records.
+- Feeding, symptoms, weight, vaccinations, appointments, and notes.
+- CSV export.
+- Printable veterinarian summary.
+
+The UI and README must clearly state:
+“This application is a record-keeping tool and does not provide medical advice.”
+
+Ensure:
+- Keyboard accessibility.
+- Visible focus states.
+- Responsive layout at 390px width.
+- No horizontal overflow.
+- Records remain reachable on mobile.
+- Print CSS for the veterinarian summary.
+
+Phase 6: Tests
+Write focused tests before declaring completion:
+
+Unit tests:
+- Multiple daily doses.
+- End dates.
+- Prescription replacement.
+- DST spring-forward and fall-back behavior.
+- As-needed medication behavior.
+- Idempotent dose recording.
+
+Integration tests with Supertest:
+- Login and logout.
+- CSRF rejection.
+- Household isolation.
+- Owner/caregiver/viewer permissions.
+- Health endpoint.
+- Dose recording and duplicate retries.
+- Authenticated dashboard rendering.
+
+Phase 7: Operations
+Add:
+- Seed data with a demo account.
+- SQLite backup script using SQLite’s online backup API.
+- Dockerfile.
+- Persistent volume documentation.
+- README setup, test, migration, seed, backup, security, and deployment instructions.
+
+Validation order:
+1. npm install
+2. npm test
+3. npm run migrate against a temporary database
+4. npm run seed against a temporary database
+5. npm run backup
+6. Start the server once
+7. Verify health, login, dashboard, dose recording, and mobile rendering
+8. Stop the server cleanly
+
+Do not claim completion if a required dependency, Supertest test, feature, or validation step is missing. Do not replace a requested technology silently. Keep progress updates concise: report the current phase, validation result, and blocker only.

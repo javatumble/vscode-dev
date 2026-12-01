@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | Household Ledger</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<% if (user) { %>
+  <header class="site-header">
+    <a class="brand" href="/"><span aria-hidden="true">HL</span> Household Ledger</a>
+    <nav aria-label="Primary">
+      <a href="/reports/monthly">Report</a>
+      <a href="/export.csv">Export CSV</a>
+      <form action="/logout" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="link-button" type="submit">Sign out</button>
+      </form>
+    </nav>
+  </header>
+<% } %>
+<main id="main" class="<%= user ? 'shell' : 'auth-shell' %>">
+  <% if (notice) { %><p class="notice" role="status"><%= notice %></p><% } %>

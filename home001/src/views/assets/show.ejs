@@ -1,0 +1,18 @@
+<%- include('../partials/header') %>
+<div class="page-heading"><div><p class="eyebrow"><a href="/homes/<%= asset.home_id %>">Home assets</a> / <%= asset.category %></p><h1><%= asset.name %></h1><p><%= [asset.manufacturer, asset.model, asset.serial_number].filter(Boolean).join(' · ') || 'No equipment details added' %></p></div></div>
+<dl class="facts">
+  <div><dt>Installed</dt><dd><%= asset.installed_on || 'Not recorded' %></dd></div><div><dt>Warranty ends</dt><dd><%= asset.warranty_expires_on || 'Not recorded' %></dd></div><div><dt>Service provider</dt><dd><%= asset.service_provider || 'Not assigned' %></dd></div>
+</dl>
+<div class="content-grid">
+  <section><div class="section-heading"><h2>Recurring tasks</h2></div>
+    <% if (!tasks.length) { %><div class="empty-state"><p>No maintenance tasks yet.</p></div><% } else { %><div class="item-list"><% tasks.forEach((task) => { %><a class="item-row" href="/tasks/<%= task.id %>"><span><strong><%= task.title %></strong><small>Due <%= task.next_due_on %> · every <%= task.recurrence_value %> <%= task.recurrence_unit %></small></span><span class="row-action" aria-hidden="true">Open &rarr;</span></a><% }) %></div><% } %>
+  </section>
+  <details class="panel"><summary>Add recurring task</summary><form class="form-stack details-form" method="post" action="/assets/<%= asset.id %>/tasks">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Task title<input name="title" maxlength="160" required></label><label>First due date<input type="date" name="firstDueOn" value="<%= today %>" required></label>
+    <fieldset><legend>Repeat every</legend><div class="recurrence"><input type="number" name="recurrenceValue" value="1" min="1" max="1000" required><select name="recurrenceUnit"><option value="days">Days</option><option value="months" selected>Months</option><option value="years">Years</option></select></div></fieldset>
+    <label>Last completed <span class="hint">Optional; sets next due from this date</span><input type="date" name="lastCompletedOn"></label><label>Estimated cost<input type="number" name="estimatedCost" min="0" step="0.01"></label><label>Service provider<input name="serviceProvider" maxlength="200"></label><label>Notes<textarea name="notes" rows="3"></textarea></label><button class="button primary" type="submit">Add task</button>
+  </form></details>
+  <section><div class="section-heading"><h2>Documents</h2></div><% if (!documents.length) { %><div class="empty-state"><p>No document records yet.</p></div><% } else { %><div class="item-list"><% documents.forEach((document) => { %><div class="item-row static"><span><strong><%= document.name %></strong><small><%= document.document_type %><%= document.expires_on ? ` · expires ${document.expires_on}` : '' %></small></span><% if (document.reference_url) { %><a href="<%= document.reference_url %>" rel="noopener noreferrer">Reference</a><% } %></div><% }) %></div><% } %></section>
+  <details class="panel"><summary>Add document metadata</summary><form class="form-stack details-form" method="post" action="/assets/<%= asset.id %>/documents"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Name<input name="name" required></label><label>Type<input name="documentType" placeholder="Warranty, manual, receipt" required></label><label>Reference URL<input type="url" name="referenceUrl"></label><div class="form-grid"><label>Issued<input type="date" name="issuedOn"></label><label>Expires<input type="date" name="expiresOn"></label></div><label>Notes<textarea name="notes" rows="3"></textarea></label><button class="button primary" type="submit">Add metadata</button></form></details>
+</div>
+<%- include('../partials/footer') %>

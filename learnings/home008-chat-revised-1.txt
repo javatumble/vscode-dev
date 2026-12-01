@@ -1,0 +1,554 @@
+User: Build PawLog, a production-quality pet care and medication record application.
+
+Stack:
+- Node.js 22+
+- CommonJS
+- Express 5
+- better-sqlite3
+- EJS
+- Vanilla CSS and JavaScript
+- Jest
+- Node’s built-in fetch for HTTP integration tests
+- No Supertest, because it is unavailable in the configured registry
+- No frontend framework, SMS, email, weather, or medical APIs
+
+Dependency policy:
+1. Inspect the workspace and Node/npm versions first.
+2. Create one package.json with a minimal dependency set.
+3. Run npm install once using the configured registry.
+4. If required packages are unavailable, use built-in Node features where practical:
+   - crypto.scrypt for passwords
+   - crypto.timingSafeEqual for token comparison
+   - native fetch for HTTP tests
+5. If a third-party package is still required, retry once with the public npm registry.
+6. Do not repeatedly query package versions or silently omit required functionality.
+7. Do not use deprecated csurf. Implement session-bound CSRF tokens with Node crypto.
+
+Build in validated phases.
+
+1. Foundation
+
+Create:
+- package.json
+- .gitignore
+- README.md
+- src/app.js
+- src/server.js
+- src/db/
+- src/services/
+- src/security/
+- src/middleware/
+- src/views/
+- src/public/
+- tests/
+
+Add scripts for:
+- start
+- dev
+- test
+- migrate
+- seed
+- backup
+
+The app factory must accept an injected database and session secret so tests can use isolated temporary databases.
+
+2. Database
+
+Create idempotent migrations for:
+
+- households
+- users
+- household memberships
+- pets
+- caregivers
+- medications
+- prescriptions
+- scheduled doses
+- dose administration events
+- feeding records
+- symptoms
+- weight records
+- vaccinations
+- veterinary appointments
+- notes
+- sessions
+- audit events
+
+Use foreign keys, prepared statements, transactions, and indexes.
+
+Enforce these invariants:
+- Scheduled doses and administration events are separate tables.
+- Administration events are append-only.
+- Dose recording is transactional and idempotent.
+- Duplicate request retries cannot create duplicate administration events.
+- Scheduled doses have a uniqueness constraint.
+- Prescription replacements preserve history.
+- Every household-owned read and write enforces household isolation.
+- Session records are stored in SQLite.
+- The database path is configurable.
+
+3. Domain services
+
+Implement pure, independently tested services for:
+
+- Schedule generation
+- Multiple daily doses
+- As-needed doses
+- Prescription start and end dates
+- Prescription replacement
+- Daylight-saving transitions
+- Explicit IANA time zones
+- Missed, late, completed, skipped, and duplicate dose states
+
+Use deterministic clocks and explicit time zones in tests. Do not depend on the machine’s local timezone.
+
+4. HTTP and security
+
+Implement:
+
+- Login and logout
+- Password hashing with crypto.scrypt
+- Persistent SQLite-backed sessions
+- Owner, caregiver, and viewer roles
+- Session-bound CSRF tokens
+- Constant-time CSRF comparison
+- Helmet
+- Rate limiting
+- Request validation
+- Household-scoped authorization
+- Health endpoint
+- Graceful shutdown
+- CSV export
+- SQLite online backup
+
+Return:
+- 401 for unauthenticated requests
+- 403 for authorization or CSRF failures
+- 404 for missing household-owned resources
+- 422 for validation failures
+
+Initialize shared template locals before CSRF or route error handling so rejected requests render a valid 403 response rather than a 500 error.
+
+5. Native HTTP integration tests
+
+Use Jest and Node’s built-in fetch. Do not install, reference, or claim Supertest.
+
+Start the Express app on port 0 in beforeAll and close the HTTP server and database in afterAll.
+
+Implement a small test client that supports:
+- GET and POST
+- JSON and URL-encoded bodies
+- Manual redirect handling
+- Response status and text assertions
+- CSRF token extraction from HTML
+- Cookie extraction from Set-Cookie
+- Cookie reuse on later requests
+- A separate cookie jar per test
+
+Test:
+- Login and logout
+- Session persistence
+- CSRF rejection
+- Household isolation
+- Owner, caregiver, and viewer permissions
+- Health endpoint
+- Dose recording
+- Duplicate dose retries
+- Authenticated dashboard rendering
+- 401, 403, 404, and 422 responses
+
+Exercise the real HTTP server. Do not replace these tests with mocked route handlers.
+
+6. UI
+
+Create accessible responsive EJS pages for:
+
+- Login
+- Today’s care checklist
+- Missed-dose indicators
+- Medication history
+- Pet and caregiver records
+- Feeding
+- Symptoms
+- Weight trends
+- Vaccinations
+- Veterinary appointments
+- Notes
+- CSV export
+- Printable veterinarian summary
+
+Display this exact disclaimer in the UI and README:
+
+“This application is a record-keeping tool and does not provide medical advice.”
+
+Ensure:
+- Keyboard accessibility
+- Visible focus states
+- Usable forms without JavaScript
+- Responsive layout at 390px width
+- No horizontal overflow
+- Records remain reachable on mobile
+- Print CSS for the veterinarian summary
+- Empty CSV exports still contain headers
+
+7. Seed and operations
+
+Add:
+- Safe demo seed data
+- Demo credentials documented only for development
+- Dockerfile
+- Non-root container user
+- Health check
+- Persistent-volume documentation
+- Backup command
+- Deployment and migration instructions
+- Security configuration notes
+
+Do not include real medical information or real documents in seed data.
+
+8. Validation order
+
+Run these checks in order:
+
+1. npm install
+2. Focused domain tests
+3. Migration on a temporary database
+4. Seed on a temporary database
+5. Native fetch HTTP tests
+6. Full npm test
+7. Backup command
+8. Production startup configuration check
+9. One browser smoke check for login, dashboard, and 390px layout if browser tooling is available
+
+Use temporary files for tests and remove them with explicit, platform-appropriate cleanup. Do not let optional cleanup commands obscure the actual test result.
+
+Do not start a long-running server as the final blocking command. Start it only for a smoke check, verify it, and shut it down cleanly.
+
+Final report must state:
+- Files created
+- Test count and result
+- Native fetch integration tests passed
+- Supertest was not used
+- Migration, seed, and backup results
+- Whether browser testing ran
+- Whether Docker was available
+- Any unresolved limitation
+
+Do not claim completion if a required feature or validation step was omitted.
+
+GitHub Copilot: I’ll first inspect the empty workspace, runtime versions, configured npm registry, and project-setup guidance. Then I’ll scaffold the smallest coherent foundation and validate each phase in the requested order.
+
+Read skill [project-setup-info-local]()
+
+Ran terminal command: node --version; npm --version; npm config get registry
+
+Read []()
+
+Read memory
+
+The workspace is empty, and the required runtime is present (`Node 22.12.0`, npm `10.9.0`). I’ll use Express, EJS, better-sqlite3, Helmet, express-rate-limit, and Jest only; custom SQLite sessions, crypto password/CSRF handling, and built-in `fetch` cover the rest. The first discriminating check is whether that minimal set installs from the configured registry.
+
+Generating patch (48 lines) in [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+
+Ran terminal command: npm install
+Completed with input: npm install
+
+The configured registry lacks `helmet@8.1.0`, so the install failed without creating a usable dependency tree. Per the dependency policy, I’m making the single allowed retry against the public npm registry; no package scope or functionality is being dropped.
+
+Ran terminal command: npm install --registry=https://registry.npmjs.org/
+
+Dependencies are installed from the one permitted public-registry retry. I’m now implementing the database ownership model and the pure schedule/dose services together, with the local hypothesis that explicit local-date conversion through `Intl.DateTimeFormat` will correctly distinguish DST gaps/offset changes; focused deterministic tests will immediately challenge that before HTTP work begins.
+
+Generating patch (329 lines) in [](), [](), [](), [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+
+Ran terminal command: npx jest tests/domain.test.js --runInBand
+
+The focused domain suite passes all 9 tests, including the DST transition and idempotent retry cases. Next I’m wiring anonymous-to-authenticated SQLite sessions so login itself can be CSRF-protected, then adding household-scoped routes and role gates; the immediate check will be real port-0 HTTP tests with separate cookie jars.
+
+Generating patch (293 lines) in [](), [](), [](), [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+
+Ran terminal command: require('./src/app'); require('./src/db/seed')
+
+The HTTP/security modules load cleanly. I’m adding the accessible EJS shell and responsive/print styling now, including no-JavaScript dose forms, missed-dose presentation, all requested record views, CSV and printable summary navigation; then I’ll run the native-fetch suite against the actual server.
+
+Generating patch (224 lines) in [](), [](), [](), [](), [](), [](), [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+The UI surface is in place with mobile table transformations, visible focus, print rules, and the exact disclaimer. The integration client will now exercise cookies, CSRF extraction, redirects, roles, isolation, validation, and idempotency over a real ephemeral HTTP listener, with each test receiving its own cookie jar.
+
+Generating patch (144 lines) in []()
+
+
+```
+
+```
+
+
+Ran terminal command: npx jest tests/http.test.js --runInBand
+
+All 12 native-fetch integration tests pass, including isolated sessions, CSRF, role permissions, household hiding, and duplicate retries. I’m completing the operational layer now: configurable database startup, idempotent migration and safe demo seed CLIs, online backup, graceful shutdown, container health checks, and deployment/security documentation.
+
+Generating patch (171 lines) in [](), [](), [](), [](), [](), [](), []()
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+
+Ran terminal command: node --check src/server.js; node --check src/db/migrate-cli.js; node --check src/db/seed-cli.js; node --check src/db/backup-cli.js
+
+Startup and operation entry points pass syntax checks. The implementation phase is complete enough for the mandated validation sequence, so I’m replaying it from the focused domain step onward with fresh temporary databases and explicit PowerShell cleanup; any failure will stop that stage rather than being masked by cleanup.
+
+Created 6 todos
+
+Ran terminal command: npx jest tests/domain.test.js --runInBand
+
+Ran terminal command: $tempDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("pawlog-migrate-" + [guid]::NewGuid()); New-Item -ItemType Directory -Path $tempDirectory | Out-Null; $env:DATABASE_PATH = Join-Path $tempDirectory 'migration.sqlite'; try { npm run migrate; if ($LASTEXITCODE -ne 0) { throw "Migration command failed with exit code $LASTEXITCODE" }; npm run migrate; if ($LASTEXITCODE -ne 0) { throw "Idempotent migration rerun failed with exit code $LASTEXITCODE" } } finally { Remove-Item Env:DATABASE_PATH -ErrorAction SilentlyContinue; Remove-Item -Recurse -Force $tempDirectory -ErrorAction SilentlyContinue }
+
+Ran terminal command: $tempDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("pawlog-seed-" + [guid]::NewGuid()); New-Item -ItemType Directory -Path $tempDirectory | Out-Null; $env:DATABASE_PATH = Join-Path $tempDirectory 'seed.sqlite'; try { npm run seed; if ($LASTEXITCODE -ne 0) { throw "Seed command failed with exit code $LASTEXITCODE" }; npm run seed; if ($LASTEXITCODE -ne 0) { throw "Idempotent seed rerun failed with exit code $LASTEXITCODE" } } finally { Remove-Item Env:DATABASE_PATH -ErrorAction SilentlyContinue; Remove-Item -Recurse -Force $tempDirectory -ErrorAction SilentlyContinue }
+
+The ordered domain stage is green at 9 tests; migrations and demo seeding both succeeded twice on fresh temporary databases, confirming idempotency, and both temporary directories were removed. I’m proceeding to the native HTTP suite, then the full suite and backup/startup checks.
+
+Ran terminal command: npx jest tests/http.test.js --runInBand
+
+Ran terminal command: npm test
+
+Ran terminal command: $tempDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("pawlog-backup-" + [guid]::NewGuid()); New-Item -ItemType Directory -Path $tempDirectory | Out-Null; $env:DATABASE_PATH = Join-Path $tempDirectory 'source.sqlite'; $env:BACKUP_PATH = Join-Path $tempDirectory 'backup.sqlite'; try { npm run migrate; if ($LASTEXITCODE -ne 0) { throw "Backup setup migration failed with exit code $LASTEXITCODE" }; npm run backup; if ($LASTEXITCODE -ne 0) { throw "Backup command failed with exit code $LASTEXITCODE" }; if (-not (Test-Path $env:BACKUP_PATH) -or (Get-Item $env:BACKUP_PATH).Length -eq 0) { throw 'Backup file was not created' }; Write-Output "Verified non-empty online backup" } finally { Remove-Item Env:DATABASE_PATH -ErrorAction SilentlyContinue; Remove-Item Env:BACKUP_PATH -ErrorAction SilentlyContinue; Remove-Item -Recurse -Force $tempDirectory -ErrorAction SilentlyContinue }
+
+Native HTTP tests passed again, and the complete suite is green at 21/21. The online backup command also produced a verified non-empty SQLite backup; next I’m checking production startup and graceful termination, then Docker availability and the browser smoke at desktop and 390px.
+
+Ran terminal command: $env:NODE_ENV='production'; $env:SESSION_SECRET='production-validation-secret-32-characters-long'; $env:DATABASE_PATH=Join-Path $env:TEMP 'pawlog-production-validation.sqlite'; $env:PORT='34671'; Remove-Item $env:DATABASE_PATH -Force -ErrorAction SilentlyContinue; node src/server.js
+
+Ran terminal command: $response = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:34671/health; if ($response.StatusCode -ne 200 -or $response.Content -notmatch '"status":"ok"') { throw 'Production health check failed' }; Write-Output $response.Content
+
+Killed terminal
+
+
+
+The production-configured process started successfully and returned `{"status":"ok"}` before being stopped. Browser automation is available; I’m preparing a disposable seeded browser database and checking Docker, then I’ll verify login, dashboard rendering, and horizontal overflow at exactly 390px.
+
+Ran terminal command: docker --version
+Completed with input: docker --version
+
+Ran terminal command: Remove-Item (Join-Path $env:TEMP 'pawlog-production-validation.sqlite') -Force -ErrorAction SilentlyContinue; $env:DATABASE_PATH=Join-Path $env:TEMP 'pawlog-browser-validation.sqlite'; Remove-Item $env:DATABASE_PATH -Force -ErrorAction SilentlyContinue; npm run seed; if ($LASTEXITCODE -ne 0) { throw "Browser seed failed with exit code $LASTEXITCODE" }
+
+Ran terminal command: $env:NODE_ENV='development'; $env:SESSION_SECRET='browser-validation-secret-32-characters-long'; $env:DATABASE_PATH=Join-Path $env:TEMP 'pawlog-browser-validation.sqlite'; $env:PORT='34672'; node src/server.js
+
+Opened [Browser]()
+
+Ran Playwright code
+Completed with input: await page.getByLabel('Email').fill('owner@pawlog.test'); await page.getByLabel('Password').fill('PawLogDemo!2026'); await page.getByRole('button', { name: 'Sign in' }).click(); await page.waitForURL('http://127.0.0.1:34672/'); return { title: await page.title(), heading: await page.getByRole('heading', { level: 1 }).textContent(), url: page.url() };
+
+Ran Playwright code
+Completed with input: await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(150); return page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth, bodyScrollWidth: document.body.scrollWidth, hasHorizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth, markGivenVisible: !!document.querySelector('.dose-form button')?.getBoundingClientRect().width }));
+
+Captured screenshot of PawLog mobile dashboard at narrow viewport
+Completed with input: {
+  "pageId": "fbfb75ed-bfd3-4520-ae78-e2db696d3f46",
+  "element": "PawLog mobile dashboard at narrow viewport"
+}
+
+Browser login and authenticated dashboard rendering succeeded. The integrated tab clamped its visible content width to 300px after a 390px request, and the dashboard still had no horizontal overflow with the dose action reachable; I’m running a separate Playwright context fixed at exactly 390px to remove that tooling ambiguity, then I’ll shut down and clean up.
+
+Ran Playwright code
+Completed with input: const browser = page.context().browser(); const context = await browser.newContext({ viewport: { width: 390, height: 844 } }); const mobile = await context.newPage(); await mobile.goto('http://127.0.0.1:34672/login'); await mobile.getByLabel('Email').fill('owner@pawlog.test'); await mobile.getByLabel('Password').fill('PawLogDemo!2026'); await mobile.getByRole('button', { name: 'Sign in' }).click(); await mobile.waitForURL('http://127.0.0.1:34672/'); const result = await mobile.evaluate(() => ({ innerWidth: window.innerWidth, clientWidth: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth, bodyScrollWidth: document.body.scrollWidth, heading: document.querySelector('h1')?.textContent, actionReachable: !!document.querySelector('.dose-form button')?.getBoundingClientRect().width })); await context.close(); return result;
+
+Killed terminal
+
+Ran terminal command: Remove-Item (Join-Path $env:TEMP 'pawlog-browser-validation.sqlite') -Force -ErrorAction SilentlyContinue; Get-ChildItem -Recurse -File | Where-Object { $_.FullName -notmatch '\\node_modules\' } | ForEach-Object { $_.FullName.Substring($PWD.Path.Length + 1) }
+
+Checked , no problems found
+
+Searched for text `supertest`, 1 result
+
+Cleanup is complete, VS Code reports no project errors, and the only `Supertest` text is the README statement that it is not used. Docker is not installed; browser smoke ran successfully for login/dashboard and found no overflow even at the tool’s narrower 300px content width, but the integrated browser ignored the requested exact 390px viewport, which I’ll report as the sole validation limitation.
+
+Completed: *Run ordered validations* (5/6)
+
+**Result**
+
+Built PawLog with Express 5, SQLite sessions, CSRF protection, role/household authorization, domain services, responsive EJS UI, CSV export, backups, Docker configuration, and operations documentation.
+
+**Files Created**
+
+- Root: `package.json`, `package-lock.json`, `README.md`, `Dockerfile`, `.gitignore`, `.dockerignore`
+- Application: `app.js`, `server.js`
+- Database and operations: `db`
+- Security and middleware: `security`, `middleware`
+- Domain services: `services`
+- UI: `views`, `public`
+- Tests: `domain.test.js`, `http.test.js`
+
+**Validation**
+
+- Tests: **21/21 passed**
+- Native-fetch HTTP tests: **12/12 passed**
+- Supertest: **not installed or used**
+- Migrations: passed twice on a temporary database
+- Seed: passed twice on a temporary database
+- Online backup: passed; non-empty backup verified
+- Production startup and health endpoint: passed
+- VS Code diagnostics: no errors
+- Browser: login and dashboard passed; no overflow at the tool-reported 300px width
+- Docker: unavailable on this machine, so the image was not built
+
+**Limitation**
+
+The browser tool clamped the requested 390px viewport to 300px. The narrower layout passed, but an exact 390px browser measurement could not be confirmed.
+
+Made changes.
+
+User: how to run this
+
+GitHub Copilot: I’ll check the current scripts and README plus the failed `npm run dev` output, then give you the exact PowerShell commands for this workspace.
+
+
+
+Read []()
+
+Read []()
+
+Got last terminal command
+
+`npm run dev` failed because `SESSION_SECRET` was missing.
+
+In PowerShell, run:
+
+```powershell
+$env:DATABASE_PATH = "$PWD\data\pawlog.sqlite"
+npm run migrate
+npm run seed
+$env:SESSION_SECRET = "development-secret-at-least-32-characters"
+npm run dev
+```
+
+Open http://localhost:3000.
+
+Login:
+
+- Email: `owner@pawlog.test`
+- Password: `PawLogDemo!2026`
+
+You only need `npm install` first if dependencies are missing.

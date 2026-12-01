@@ -1,0 +1,29 @@
+<%- include('partials/head') %>
+<header class="page-heading">
+  <div><p class="eyebrow">Kitchen pulse</p><h1>Overview</h1></div>
+  <a class="button primary" href="/inventory">Update inventory</a>
+</header>
+<section class="metrics" aria-label="Inventory summary">
+  <a href="/inventory"><strong><%= summary.batches || 0 %></strong><span>active batches</span></a>
+  <a href="/inventory?status=soon"><strong><%= summary.expiring || 0 %></strong><span>expiring in 7 days</span></a>
+  <a class="danger-metric" href="/inventory?status=expired"><strong><%= summary.expired || 0 %></strong><span>expired batches</span></a>
+</section>
+<div class="dashboard-grid">
+  <section class="section-block">
+    <div class="section-heading"><h2>Use next</h2><a href="/inventory?status=soon">View all</a></div>
+    <% if (!expiring.length) { %><p class="empty">Nothing is expiring in the next seven days.</p><% } %>
+    <div class="priority-list">
+      <% expiring.forEach((row) => { %>
+        <article><div><strong><%= row.name %></strong><span><%= formatQuantity(row.quantity_milli) %> <%= row.unit %> · <%= row.location_name %></span></div><time datetime="<%= row.expiry_date %>"><%= row.expiry_date %></time></article>
+      <% }) %>
+    </div>
+  </section>
+  <section class="section-block">
+    <div class="section-heading"><h2>Shopping priorities</h2><a href="/shopping-list">Open list</a></div>
+    <% if (!shopping.length) { %><p class="empty">Every tracked product is above its threshold.</p><% } %>
+    <div class="priority-list">
+      <% shopping.forEach((row) => { %><article><div><strong><%= row.name %></strong><span><%= formatQuantity(row.quantity_milli) %> / <%= formatQuantity(row.low_stock_milli) %> <%= row.unit %></span></div><span class="status low">Low</span></article><% }) %>
+    </div>
+  </section>
+</div>
+<%- include('partials/foot') %>

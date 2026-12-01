@@ -1,0 +1,102 @@
+{
+  "name": "home-maintenance-scheduler",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A production-ready home maintenance scheduler",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --experimental-sqlite src/server.js",
+    "dev": "node --experimental-sqlite --watch src/server.js",
+    "migrate": "node --experimental-sqlite src/db/migrate.js",
+    "seed": "node --experimental-sqlite src/db/seed.js",
+    "test": "node --experimental-sqlite ./node_modules/jest/bin/jest.js --runInBand",
+    "test:watch": "node --experimental-sqlite ./node_modules/jest/bin/jest.js --watch"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "clearMocks": true
+  }
+}
+
+{
+  "name": "pantry-ledger",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Household pantry expiry and food-waste tracker",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node src/db/migrate.js",
+    "seed": "node src/db/seed.js",
+    "test": "jest --runInBand"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.4.1",
+    "csv-parse": "^7.0.3",
+    "ejs": "^7.0.2",
+    "express": "^4.22.3",
+    "express-rate-limit": "^8.1.0",
+    "express-session": "^1.18.2",
+    "helmet": "^6.2.0",
+    "multer": "^2.0.2"
+  },
+  "devDependencies": {
+    "jest": "^30.2.0",
+    "supertest": "^7.1.4"
+  }
+}
+
+
+{
+  "name": "household-chore-board",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fair, deterministic household chore rotations",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node src/db/migrate.js",
+    "seed": "node src/db/seed.js",
+    "test": "jest --runInBand"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.4.1",
+    "ejs": "6.0.1",
+    "express": "4.22.3",
+    "express-rate-limit": "^8.1.0",
+    "express-session": "1.19.0",
+    "helmet": "6.2.0"
+  },
+  "devDependencies": {
+    "jest": "^30.2.0",
+    "supertest": "^7.1.4"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "clearMocks": true
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

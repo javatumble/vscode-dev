@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | Homekeep</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/">Homekeep</a>
+    <% if (currentUser) { %>
+      <nav aria-label="Primary navigation">
+        <a href="/dashboard"<%= path === '/dashboard' ? ' aria-current="page"' : '' %>>Schedule</a>
+        <a href="/homes"<%= path.startsWith('/homes') ? ' aria-current="page"' : '' %>>Homes</a>
+        <form method="post" action="/logout">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="link-button" type="submit">Sign out</button>
+        </form>
+      </nav>
+    <% } %>
+  </header>
+  <main id="main" class="page-shell">

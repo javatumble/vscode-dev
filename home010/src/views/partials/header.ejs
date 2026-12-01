@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | Home Continuity</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Home Continuity dashboard"><span>HC</span> Home Continuity</a>
+    <% if (user) { %>
+      <nav aria-label="Primary navigation">
+        <a class="<%= path === '/' ? 'active' : '' %>" href="/">Overview</a>
+        <a class="<%= path === '/plan' ? 'active' : '' %>" href="/plan">Plan</a>
+        <a class="<%= path === '/supplies' ? 'active' : '' %>" href="/supplies">Supplies</a>
+        <a class="<%= path === '/drills' ? 'active' : '' %>" href="/drills">Drills</a>
+        <a href="/print">Print</a>
+        <a href="/export">Export</a>
+      </nav>
+      <form action="/logout" method="post" class="logout-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <span><%= user.name %></span>
+        <button class="button quiet" type="submit">Sign out</button>
+      </form>
+    <% } %>
+  </header>
+  <main id="main" class="page-shell">

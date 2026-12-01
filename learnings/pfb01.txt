@@ -1,0 +1,28 @@
+User: Build a Personal Finance & Bill Management Dashboard — one private website where you can organize your financial accounts, keep track of bills, record daily expenses, and understand your spending habits.
+Every month, I have to pay mortgage bill, utility bills, credit card bills logging into my different bank accounts. I am storing all the website urls and usernames and passwords and other login info of all my banks, utility companies, mortgage provider in a notebook. I would like a one place from where I could look up these info and login to the various places. I would also like to track my daily shopping and other expenses. I would like to generate reports to understand and manage my expenses and shopping behavior.
+
+Stack:
+- Node.js 22+
+- CommonJS
+- Express 5
+- better-sqlite3
+- EJS
+- Vanilla CSS and JavaScript
+- Jest
+- Node’s built-in fetch for HTTP integration tests
+- No Supertest, because it is unavailable in the configured registry
+- No frontend framework, SMS, email, weather, or medical APIs
+
+Dependency policy:
+1. Inspect the workspace and Node/npm versions first.
+2. Create one package.json with a minimal dependency set.
+3. Run npm install once using the configured registry.
+4. If required packages are unavailable, use built-in Node features where practical:
+   - crypto.scrypt for passwords
+   - crypto.timingSafeEqual for token comparison
+   - native fetch for HTTP tests
+5. If a third-party package is still required, retry once with the public npm registry.
+6. Do not repeatedly query package versions or silently omit required functionality.
+7. Do not use deprecated csurf. Implement session-bound CSRF tokens with Node crypto.
+
+Build in validated phases.

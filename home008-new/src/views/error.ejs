@@ -1,0 +1,10 @@
+<%- include('partials/head') %>
+<section class="error-page">
+  <p class="error-code"><%= status %></p>
+  <h1><%= title %></h1>
+  <p><%= message %></p>
+  <a class="primary-button" href="<%= currentUser ? '/' : '/login' %>"
+    >Return <%= currentUser ? 'home' : 'to sign in' %></a
+  >
+</section>
+<%- include('partials/foot') %>

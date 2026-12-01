@@ -1,0 +1,401 @@
+User: ## 9. Home Project and Renovation Tracker
+
+Controls renovation scope, tasks, purchases, contractors, decisions, and budget changes.
+
+**Copilot prompt:**
+
+```text
+Build a home renovation and DIY project tracker using Node.js, Express,
+SQLite, EJS, vanilla CSS/JavaScript, Jest.
+
+A project contains phases, tasks, dependencies, estimates, actual costs,
+purchases, contractors, quotes, decisions, change orders, and notes. Provide
+kanban-style status views with accessible button controls, budget summaries,
+variance reports, overdue tasks, contractor contact history, and a decision
+log. Support CSV exports and printable project reports.
+
+Store all money as integer minor units. Detect dependency cycles before saving
+task relationships. Recalculate project totals from source records rather
+than storing fragile duplicated totals. Use transactions for approved change
+orders that alter both scope and budget. Test cycle detection, permissions,
+money calculations, and project status rules.
+
+Add authentication, household/project authorization, CSRF protection, Helmet,
+rate limiting, validation, migrations, indexes, search, pagination, seed data,
+Jest service tests, README, health
+endpoint, graceful shutdown, and low-cost deployment instructions for one
+Node container and a persistent SQLite volume. Avoid realtime infrastructure.
+
+GitHub Copilot: I’ll scaffold this as a complete runnable project, first checking the workspace and the local project-setup guidance, then I’ll implement and validate the core security, accounting, and dependency rules.
+
+Read [](file:///c%3A/softwaredistribution/vscode-dev/home009)
+
+Read skill [project-setup-info-local](file:///c%3A/Program%20Files/Microsoft%20VS%20Code/88e44fa0e0/resources/app/extensions/copilot/assets/prompts/skills/project-setup-info-local/SKILL.md?vscodeLinkType%3Dskill)
+
+Read memory
+
+The workspace is empty, so the controlling assumption is straightforward: a CommonJS Express app with `better-sqlite3` can provide transactional SQLite and remain a single-container deployment. I’ll establish the package manifest first; dependency installation is the immediate check that can disconfirm that choice before the application is built around it.
+
+Created 7 todos
+
+I’m adding the minimal package contract now: pinned runtime boundaries, production security/data dependencies, and Jest/Supertest for the required service and authorization checks.
+
+Generating patch (36 lines) in [](file:///c%3A/softwaredistribution/vscode-dev/home009/package.json)
+
+
+```
+
+```
+
+
+Ran terminal command: npm install
+Completed with input: npm install
+
+The compatibility check found the local registry does not mirror `bcryptjs`. I’m removing that dependency and using Node’s built-in `crypto.scrypt`, which preserves salted password hashing without adding native or registry risk; then I’ll rerun the same install check.
+
+Generating patch (9 lines) in [](file:///c%3A/softwaredistribution/vscode-dev/home009/package.json)
+
+
+```
+
+```
+
+
+Ran terminal command: npm install
+Completed with input: npm install
+
+The registry also lacks the SQLite session adapter. I’ll keep sessions persistent by implementing the small `express-session` store interface directly against the same database, avoiding a redundant adapter dependency.
+
+Generating patch (8 lines) in [](file:///c%3A/softwaredistribution/vscode-dev/home009/package.json)
+
+
+```
+
+```
+
+
+Ran terminal command: npm install
+Completed with input: npm install
+
+This mirror is behind current Helmet releases. I’m checking its advertised version directly so the third compatibility adjustment is evidence-based rather than another guess.
+
+Ran terminal command: npm view helmet version
+
+Ran terminal command: @('better-sqlite3','csv-stringify','ejs','express','express-rate-limit','express-session','zod','jest','supertest') | ForEach-Object { "$_ $(npm view $_ version)" }
+
+The mirror inventory is clear: it supports the runtime stack but not Supertest. I’ll pin to mirrored versions and use Jest against exported services plus Node’s built-in HTTP client for any route-level checks.
+
+Generating patch (29 lines) in [](file:///c%3A/softwaredistribution/vscode-dev/home009/package.json)
+
+
+```
+
+```
+
+
+Ran terminal command: npm install
+Completed with input: npm install
+
+The mirror’s `jest` metadata points to a release whose internal packages are absent, an inconsistent proxy state. I’m checking the established Jest 29 line; if that is complete, it satisfies the Jest requirement without changing the test design.
+
+Ran terminal command: npm view @jest/expect@29.7.0 version
+
+Generating patch (10 lines) in [](file:///c%3A/softwaredistribution/vscode-dev/home009/package.json)
+
+
+```
+
+```
+
+
+Ran terminal command: npm install
+
+Dependencies now install cleanly. I’m moving into the core model: migrations will make source records authoritative, graph traversal will reject cycles before inserts, and change-order approval will atomically record both the scope decision and its budget adjustment. The first validation after this batch will be the focused service tests.
+
+Starting: *Implement database and services* (2/7)
+
+I’m creating the migration, database adapter, and narrowly testable domain services now. These are deliberately independent of Express so the highest-risk rules can be verified cheaply.
+
+Generating patch (393 lines) in [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/db/migrations/001_initial.sql), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/db/index.js), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/db/migrate.js), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/services/money.js), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/services/passwords.js), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/services/dependencies.js), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/services/projects.js), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/middleware/session-store.js)
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+
+Ran terminal command: npm run migrate
+
+The schema applies successfully. Before wiring UI, I’m locking down the requested invariants with Jest: exact minor-unit parsing, cycle rejection, role hierarchy, legal project transitions, derived totals, and transactional change-order approval.
+
+Generating patch (119 lines) in [](file:///c%3A/softwaredistribution/vscode-dev/home009/tests/helpers.js), [](file:///c%3A/softwaredistribution/vscode-dev/home009/tests/money.test.js), [](file:///c%3A/softwaredistribution/vscode-dev/home009/tests/dependencies.test.js), [](file:///c%3A/softwaredistribution/vscode-dev/home009/tests/projects.test.js)
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+
+Ran terminal command: npm test
+
+The 16 focused service tests pass. I’m now wiring the HTTP layer around those contracts: session authentication, synchronizer-token CSRF checks, per-project role guards, validated forms, paginated search, CSV/report endpoints, and the operational health/shutdown path.
+
+Generating patch (358 lines) in [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/db/seed.js), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/middleware/security.js), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/routes/auth.js), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/routes/projects.js), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/app.js), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/server.js)
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+
+Ran terminal command: const {createApp}=require('./src/app'); const {openDatabase}=require('./src/db'); const db=openDatabase(':memory:'); const app=createApp({db}); console.log(app._router.stack.length); db.close();
+
+The app boots cleanly against an in-memory database. I’m building the working interface next: a dense project dashboard, keyboard-friendly tabs, kanban status controls, budget/variance views, contractor history, decision/change logs, and a print-specific report rather than a marketing shell.
+
+Generating patch (398 lines) in [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/views/partials/header.ejs), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/views/partials/footer.ejs), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/views/login.ejs), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/views/dashboard.ejs), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/views/project.ejs), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/views/report.ejs), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/views/error.ejs), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/public/app.js), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/public/styles.css)
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+
+Ran terminal command: npm run seed
+
+Seed data traversed the full schema successfully. One view contract surfaced during review: the new-project dialog needs the user’s editable household list from the dashboard query; I’m adding that and tightening nonnegative amount validation before browser verification.
+
+Generating patch (34 lines) in [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/routes/projects.js)
+
+
+```
+
+```
+
+
+Ran terminal command: const {createApp}=require('./src/app'); const app=createApp(); const server=app.listen(0,async()=>{const r=await fetch('http://127.0.0.1:'+server.address().port+'/login'); console.log(r.status,(await r.text()).includes('Demo:')); server.close(()=>app.locals.db.close());});
+
+The rendered login endpoint returns correctly, and amount constraints now fail as user errors instead of database errors. I’m finishing the operational layer: production secret enforcement, container/volume setup, environment template, and a README covering local use, backups, health checks, and low-cost single-container deployment.
+
+Generating patch (151 lines) in [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/app.js), [](file:///c%3A/softwaredistribution/vscode-dev/home009/.gitignore), [](file:///c%3A/softwaredistribution/vscode-dev/home009/.dockerignore), [](file:///c%3A/softwaredistribution/vscode-dev/home009/.env.example), [](file:///c%3A/softwaredistribution/vscode-dev/home009/Dockerfile), [](file:///c%3A/softwaredistribution/vscode-dev/home009/compose.yaml), [](file:///c%3A/softwaredistribution/vscode-dev/home009/README.md)
+
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+```
+
+
+Ran terminal command: npm test
+
+Checked , no problems found
+
+The full Jest suite still passes and VS Code reports no source/test diagnostics. The implementation is complete enough for end-to-end verification; I’m starting the seeded app and will check login, dashboard, project tabs, and responsive rendering in a real browser next.
+
+Starting: *Run full validation suite* (6/7)
+
+Ran terminal command: $env:PORT=3000; npm start
+
+The app is live at `http://localhost:3000`. I’m loading the browser automation capability to exercise the authenticated workflow and inspect both desktop and mobile layouts, including overflow and console errors.
+
+
+
+Opened [Browser](vscode-browser:/7ceebb97-16a2-4f7b-a671-c11a41885d39?vscodeLinkType=browser)
+
+Ran Playwright code
+Completed with input: const errors=[]; page.on('console',m=>{if(m.type()==='error') errors.push(m.text())}); await page.getByLabel('Email').fill('owner@example.com'); await page.getByLabel('Password').fill('renovate123!'); await page.getByRole('button',{name:'Sign in'}).click(); await page.waitForURL('**/'); const dashboardTitle=await page.getByRole('heading',{name:'Home projects'}).isVisible(); await page.getByRole('link',{name:'Kitchen renovation'}).click(); await page.waitForURL('**/projects/**'); const tabs=await page.getByRole('tab').count(); await page.getByRole('tab',{name:'Tasks'}).click(); const columns=await page.locator('.kanban-column').count(); const overflow=await page.evaluate(()=>({body:document.body.scrollWidth>document.documentElement.clientWidth, width:document.documentElement.clientWidth, scroll:document.body.scrollWidth})); return {dashboardTitle,tabs,columns,overflow,errors,url:page.url()};
+
+The authenticated path is working: dashboard and project load, all seven tabs are accessible, the kanban has five status columns, and there are no console errors or page-level horizontal overflow. I’m doing the final visual pass at explicit desktop and phone sizes, then I’ll run the production-container build check.
+
+Ran Playwright code
+Completed with input: await page.setViewportSize({width:1440,height:900}); await page.getByRole('tab',{name:'Overview'}).click(); const metrics=await page.locator('.metric').count(); const visiblePanel=await page.getByRole('tabpanel',{name:'Overview'}).isVisible(); const overflow=await page.evaluate(()=>document.body.scrollWidth>document.documentElement.clientWidth); return {metrics,visiblePanel,overflow,viewport:page.viewportSize()};
+
+Captured screenshot of desktop project overview
+Completed with input: {
+  "pageId": "7ceebb97-16a2-4f7b-a671-c11a41885d39",
+  "element": "desktop project overview"
+}
+
+Ran Playwright code
+Completed with input: await page.setViewportSize({width:390,height:844}); await page.getByRole('tab',{name:'Tasks'}).click(); const bodyOverflow=await page.evaluate(()=>document.body.scrollWidth>document.documentElement.clientWidth); const tabOverflow=await page.locator('.tab-list').evaluate(el=>el.scrollWidth>el.clientWidth); const kanbanOverflow=await page.locator('.kanban').evaluate(el=>el.scrollWidth>el.clientWidth); const clippedButtons=await page.locator('button').evaluateAll(buttons=>buttons.filter(b=>b.getBoundingClientRect().width<24||b.getBoundingClientRect().height<24).length); return {bodyOverflow,tabOverflow,kanbanOverflow,clippedButtons,viewport:page.viewportSize()};
+
+Captured screenshot of mobile task board
+Completed with input: {
+  "pageId": "7ceebb97-16a2-4f7b-a671-c11a41885d39",
+  "element": "mobile task board"
+}
+
+Desktop and phone layouts render without document-level overflow; tabs and kanban intentionally scroll within their own bounded regions on narrow screens. The screenshots show the controls and project identity remain readable, so I’m checking CSV/report responses and then the Docker image build.
+
+Browser action failed
+Completed with input: const csv=await page.request.get('http://localhost:3000/projects/1/export.csv'); const report=await page.request.get('http://localhost:3000/projects/1/report'); return {csvStatus:csv.status(),csvType:csv.headers()['content-type'],csvHasTasks:(await csv.text()).includes('Electrical rough-in'),reportStatus:report.status(),reportHasBudget:(await report.text()).includes('Revised budget')};
+
+The integrated browser’s separate request context lacks a cookie API in this VS Code build, so that check failed before reaching the app. I’m rerunning it through the authenticated page’s own `fetch`, which exercises the same endpoints with the existing session.
+
+Ran Playwright code
+Completed with input: return page.evaluate(async()=>{const [csv,report]=await Promise.all([fetch('/projects/1/export.csv'),fetch('/projects/1/report')]); const csvText=await csv.text(); const reportText=await report.text(); return {csvStatus:csv.status,csvType:csv.headers.get('content-type'),csvHasTasks:csvText.includes('Electrical rough-in'),reportStatus:report.status,reportHasBudget:reportText.includes('Revised budget')};});
+
+Ran terminal command: docker build -t hearth-renovation-tracker .
+Completed with input: docker build -t hearth-renovation-tracker .
+
+CSV and print report both return complete authenticated content. Docker itself is not installed in this environment, so image execution cannot be verified here; I did spot one CSP-sensitive inline progress style during the final security pass and am replacing it with the native progress element before the last test/health check.
+
+Generating patch (18 lines) in [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/views/dashboard.ejs), [](file:///c%3A/softwaredistribution/vscode-dev/home009/src/public/styles.css)
+
+
+```
+
+```
+
+```
+
+```
+The CSP issue is removed. I’m running the final checks in parallel now: all Jest tests, VS Code diagnostics, and a browser reload of the dashboard plus `/health` with console monitoring.
+
+Ran terminal command: npm test
+
+Checked , no problems found
+
+Ran Playwright code
+Completed with input: const errors=[]; page.on('console',m=>{if(m.type()==='error') errors.push(m.text())}); await page.setViewportSize({width:1280,height:800}); await page.goto('http://localhost:3000/'); await page.waitForLoadState('networkidle'); const progress=await page.locator('progress').getAttribute('value'); const health=await page.evaluate(async()=>({status:(await fetch('/health')).status,body:await (await fetch('/health')).json()})); return {progress,health,errors,title:await page.title()};
+
+Final validation is clean: 16 tests pass, diagnostics are empty, the dashboard has no console errors, and `/health` returns `200 {"status":"ok"}`. The preview remains running at `http://localhost:3000`; only the Docker build was unavailable because Docker is not installed on this machine.
+
+Completed: *Run full validation suite* (6/7)
+
+Built the complete renovation tracker with authentication, project authorization, CSRF/security middleware, SQLite migrations, kanban tasks, budgets, contractors, decisions, change orders, exports, reports, seed data, tests, and deployment docs.
+
+Preview: `http://localhost:3000`  
+Login: `owner@example.com` / `renovate123!`
+
+Validation: 16 Jest tests pass, health endpoint is healthy, browser checks passed, and diagnostics are clean. Docker build wasn’t run because Docker is unavailable locally. See `README.md` for setup and deployment.
+
+Made changes.
+
+User: [Terminal aa820ac9-4cc8-45d8-9d26-c691afaffa13 notification: command completed with exit code 1. Use send_to_terminal to send another command or kill_terminal to stop it.]
+Terminal output:
+PS C:\softwaredistribution\vscode-dev\home009> $env:PORT=3000; npm start
+
+> hearth-renovation-tracker@1.0.0 start
+> node src/server.js
+
+Hearth is running at http://localhost:3000
+SIGINT received. Closing cleanly.
+
+
+
+GitHub Copilot: The preview server was stopped via `SIGINT` and shut down cleanly. Restart it with `npm start`.
